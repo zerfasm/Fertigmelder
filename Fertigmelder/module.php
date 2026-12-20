@@ -357,17 +357,17 @@ class Fertigmelder extends IPSModule
      * Sucht zu einem HomeMatic- oder HomeMatic-IP-Kanal die Variablen POWER, ENERGY_COUNTER und STATE
      * über alle Kanäle desselben Geräts (gleiche Seriennummer) und trägt sie ins Formular ein.
      */
-    public function FindDeviceVariables(int $InstanceID): string
+    public function FindDeviceVariables(int $HMInstanceID): string
     {
-        if ($InstanceID <= 0 || !IPS_InstanceExists($InstanceID)) {
+        if ($HMInstanceID <= 0 || !IPS_InstanceExists($HMInstanceID)) {
             return 'Bitte zuerst eine HomeMatic-Instanz auswählen.';
         }
-        $candidates = [$InstanceID];
-        $address = $this->GetHMAddress($InstanceID);
+        $candidates = [$HMInstanceID];
+        $address = $this->GetHMAddress($HMInstanceID);
         if ($address !== '') {
             $serial = explode(':', $address)[0];
             foreach (IPS_GetInstanceListByModuleID(self::HM_DEVICE_MODULE_ID) as $id) {
-                if ($id !== $InstanceID && explode(':', $this->GetHMAddress($id))[0] === $serial) {
+                if ($id !== $HMInstanceID && explode(':', $this->GetHMAddress($id))[0] === $serial) {
                     $candidates[] = $id;
                 }
             }
