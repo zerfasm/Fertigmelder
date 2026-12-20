@@ -19,7 +19,19 @@ und meldet Start und Ende per Alexa.
 - Quittieren per WebFront/Visualisierung, Türkontakt, Ausschalten oder automatisch nach X Minuten
 - Statistik: Laufzeit, Energie, Kosten je Durchgang, Anzahl Durchgänge, voraussichtliches Ende
   (Mittel der letzten 5 Läufe)
-- Optionales eigenes Skript bei Start/Fertig (z. B. Push-Nachricht, Telegram)
+- Optionales eigenes Skript bei Start/Fertig/Warnung (z. B. Telegram)
+
+Neu in Version 2.0:
+
+- **Nachlaufschutz**: Nach „Fertig“ zählen Anläufe (Knitterschutz) für X Minuten nicht als neuer Durchgang
+- **Verzögerung „Aus“**: Status wechselt erst nach X Sekunden unter der Aus-Schwelle auf „Aus“
+- **Pause**: Schalter „Erkennung pausiert“ und optional eine externe Bool-Variable halten die Erkennung an
+- **Anwesenheit**: Alexa nur, wenn jemand zu Hause ist, sonst Push an Kachel-Visualisierung oder WebFront
+- **Warnung bei langer Laufzeit**: ab X % der Durchschnittsdauer (ab 3 Durchgängen) oder fester Maximaldauer
+- **Warnung „nicht erreichbar“**: überwacht UNREACH des Aktors (Ansage, Meldung im Log, Instanzstatus 203)
+- **Statistik Monat/Jahr**: Durchgänge, kWh und Kosten; Archivierung wird automatisch eingeschaltet
+- **Fortschritt**: Prozent, Restzeit und eine fertige HTML-Kachel „Anzeige“ für die Visualisierung
+- **Steckdose nach Ende ausschalten**: Ja/Nein-Schalter in der Visualisierung, mit Verzögerung
 
 ## Voraussetzungen
 
@@ -62,13 +74,13 @@ und meldet Start und Ende per Alexa.
 
 ### Startwerte der Vorlagen
 
-| Gerät | Start | Ende | Mindestlaufzeit |
-|---|---|---|---|
-| Waschmaschine | ≥ 15 W für 60 s | < 4 W für 5 min | 10 min |
-| Trockner | ≥ 100 W für 60 s | < 20 W für 3 min | 10 min |
-| Wärmepumpentrockner | ≥ 50 W für 60 s | < 10 W für 4 min | 15 min |
-| Spülmaschine | ≥ 15 W für 60 s | < 3 W für 10 min | 20 min |
-| Kaffeemaschine | ≥ 500 W für 5 s | < 20 W für 1 min | 1 min |
+| Gerät | Start | Ende | Mindestlaufzeit | Nachlaufschutz |
+|---|---|---|---|---|
+| Waschmaschine | ≥ 15 W für 60 s | < 4 W für 5 min | 10 min | aus |
+| Trockner | ≥ 100 W für 60 s | < 20 W für 3 min | 10 min | 30 min |
+| Wärmepumpentrockner | ≥ 50 W für 60 s | < 10 W für 4 min | 15 min | 30 min |
+| Spülmaschine | ≥ 15 W für 60 s | < 3 W für 10 min | 20 min | aus |
+| Kaffeemaschine | ≥ 500 W für 5 s | < 20 W für 1 min | 1 min | aus |
 
 Tipp: Eigene Werte findet man am schnellsten über das Archiv der POWER-Variable eines kompletten Durchgangs.
 Die Spülmaschine braucht oft eine lange Stopp-Verzögerung, weil die Trocknungsphase kaum Strom zieht.
@@ -76,6 +88,23 @@ Die Spülmaschine braucht oft eine lange Stopp-Verzögerung, weil die Trocknungs
 Hinweis HM-ES-PMSw1-Pl: Der Aktor sendet Leistungswerte nur bei Änderung und zyklisch.
 Der Fertigmelder prüft deshalb zusätzlich alle 15 Sekunden selbst, damit das Ende auch ohne neue
 Messwerte rechtzeitig erkannt wird.
+
+## Steckdose nach Ende ausschalten
+
+Mit der Variable **Steckdose nach Ende ausschalten** (Ja/Nein) wählst du direkt in der Visualisierung,
+ob die Steckdose nach „Fertig“ abgeschaltet wird. Die Wartezeit stellst du im Formular ein (Standard 5 min).
+
+- Ausgeschaltet wird nur, wenn das Gerät noch „Fertig“ ist und keine Leistung mehr zieht.
+- Fertigmeldung und Erinnerungen bleiben bestehen, das Ausschalten zählt nicht als Quittieren.
+- Beim Quittieren (Visualisierung, Tür öffnen, automatisch) wird die Steckdose wieder eingeschaltet,
+  damit die Maschine für den nächsten Durchgang Strom hat.
+
+## Anwesenheit und Push
+
+Wähle eine Bool-Variable (true = jemand zu Hause). Ist niemand zu Hause, gibt es keine Alexa-Ansage
+(abschaltbar) und stattdessen eine Push-Nachricht an die gewählte Kachel-Visualisierung (`VISU_PostNotification`)
+oder das WebFront (`WFC_PushNotification`). Push lässt sich auch auf „immer“ oder „nie“ stellen.
+Die Ruhezeit gilt nur für Alexa.
 
 ## Platzhalter in Ansagetexten
 
@@ -106,6 +135,13 @@ Beispiel: `Die {name} ist fertig. Sie lief {dauer} und hat {kosten} Strom verbra
 | Cycles | Anzahl Durchgänge | Integer |
 | AnnouncementsEnabled | Ansagen aktiv (schaltbar) | Boolean |
 | Acknowledge | Quittieren (schaltbar) | Integer |
+| Progress | Fortschritt in % | Integer |
+| Remaining | Restzeit in Minuten | Integer |
+| Display | Anzeige-Kachel | String (~HTMLBox) |
+| Paused | Erkennung pausiert (schaltbar) | Boolean |
+| AutoSwitchOff | Steckdose nach Ende ausschalten (Ja/Nein) | Boolean |
+| CyclesMonth / EnergyMonth / CostMonth | Statistik laufender Monat | Integer / Float |
+| CyclesYear / EnergyYear / CostYear | Statistik laufendes Jahr | Integer / Float |
 
 ## PHP-Befehle
 
@@ -120,7 +156,7 @@ FMELD_SimulatePower(int $InstanceID, float $Watt) // Messwert simulieren (Test)
 ## Eigenes Skript
 
 Im ausgewählten Skript stehen folgende Werte bereit:
-`$_IPS['FM_EVENT']` (Start/Finished), `$_IPS['FM_INSTANCE']`, `$_IPS['FM_NAME']`, `$_IPS['FM_TEXT']`,
+`$_IPS['FM_EVENT']` (Start/Finished/LongRun), `$_IPS['FM_PRESENT']` (1/0), `$_IPS['FM_INSTANCE']`, `$_IPS['FM_NAME']`, `$_IPS['FM_TEXT']`,
 `$_IPS['FM_DURATION']` (Sekunden), `$_IPS['FM_ENERGY']` (kWh), `$_IPS['FM_COST']` (€).
 
 ```php

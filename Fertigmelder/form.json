@@ -16,12 +16,30 @@
                     "caption": "Gerätetyp (Vorlage)",
                     "onChange": "FMELD_LoadPreset($id, $DeviceType);",
                     "options": [
-                        { "caption": "Benutzerdefiniert", "value": 0 },
-                        { "caption": "Waschmaschine", "value": 1 },
-                        { "caption": "Trockner (Abluft/Kondensation)", "value": 2 },
-                        { "caption": "Wärmepumpentrockner", "value": 3 },
-                        { "caption": "Spülmaschine", "value": 4 },
-                        { "caption": "Kaffeemaschine", "value": 5 }
+                        {
+                            "caption": "Benutzerdefiniert",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Waschmaschine",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Trockner (Abluft/Kondensation)",
+                            "value": 2
+                        },
+                        {
+                            "caption": "Wärmepumpentrockner",
+                            "value": 3
+                        },
+                        {
+                            "caption": "Spülmaschine",
+                            "value": 4
+                        },
+                        {
+                            "caption": "Kaffeemaschine",
+                            "value": 5
+                        }
                     ]
                 },
                 {
@@ -50,7 +68,9 @@
                             "type": "SelectInstance",
                             "name": "HMInstanceID",
                             "caption": "HomeMatic-Aktor (beliebiger Kanal)",
-                            "validModules": ["{EE4A81C6-5C90-4DB7-AD2F-F6BBD521412E}"],
+                            "validModules": [
+                                "{EE4A81C6-5C90-4DB7-AD2F-F6BBD521412E}"
+                            ],
                             "width": "400px"
                         },
                         {
@@ -64,7 +84,10 @@
                     "type": "SelectVariable",
                     "name": "PowerVariableID",
                     "caption": "Leistung in W (POWER) *",
-                    "validVariableTypes": [1, 2],
+                    "validVariableTypes": [
+                        1,
+                        2
+                    ],
                     "width": "600px"
                 },
                 {
@@ -74,7 +97,10 @@
                             "type": "SelectVariable",
                             "name": "EnergyVariableID",
                             "caption": "Energiezähler (ENERGY_COUNTER, optional)",
-                            "validVariableTypes": [1, 2],
+                            "validVariableTypes": [
+                                1,
+                                2
+                            ],
                             "width": "450px"
                         },
                         {
@@ -82,8 +108,14 @@
                             "name": "EnergyUnit",
                             "caption": "Einheit",
                             "options": [
-                                { "caption": "Wh (HomeMatic Standard)", "value": 0 },
-                                { "caption": "kWh", "value": 1 }
+                                {
+                                    "caption": "Wh (HomeMatic Standard)",
+                                    "value": 0
+                                },
+                                {
+                                    "caption": "kWh",
+                                    "value": 1
+                                }
                             ]
                         }
                     ]
@@ -92,7 +124,18 @@
                     "type": "SelectVariable",
                     "name": "SwitchVariableID",
                     "caption": "Schaltzustand (STATE, optional: Ausschalten beendet den Durchgang)",
-                    "validVariableTypes": [0],
+                    "validVariableTypes": [
+                        0
+                    ],
+                    "width": "600px"
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "UnreachVariableID",
+                    "caption": "Erreichbarkeit (UNREACH, optional: Warnung bei Ausfall)",
+                    "validVariableTypes": [
+                        0
+                    ],
                     "width": "600px"
                 }
             ]
@@ -104,28 +147,119 @@
                 {
                     "type": "RowLayout",
                     "items": [
-                        { "type": "NumberSpinner", "name": "StartThreshold", "caption": "Start ab", "suffix": " W", "digits": 1, "minimum": 0 },
-                        { "type": "NumberSpinner", "name": "StartDelay", "caption": "für mindestens", "suffix": " s", "minimum": 0 }
+                        {
+                            "type": "NumberSpinner",
+                            "name": "StartThreshold",
+                            "caption": "Start ab",
+                            "suffix": " W",
+                            "digits": 1,
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "StartDelay",
+                            "caption": "für mindestens",
+                            "suffix": " s",
+                            "minimum": 0
+                        }
                     ]
                 },
                 {
                     "type": "RowLayout",
                     "items": [
-                        { "type": "NumberSpinner", "name": "StopThreshold", "caption": "Ende unter", "suffix": " W", "digits": 1, "minimum": 0 },
-                        { "type": "NumberSpinner", "name": "StopDelay", "caption": "für mindestens", "suffix": " s", "minimum": 0 }
+                        {
+                            "type": "NumberSpinner",
+                            "name": "StopThreshold",
+                            "caption": "Ende unter",
+                            "suffix": " W",
+                            "digits": 1,
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "StopDelay",
+                            "caption": "für mindestens",
+                            "suffix": " s",
+                            "minimum": 0
+                        }
                     ]
                 },
                 {
                     "type": "RowLayout",
                     "items": [
-                        { "type": "NumberSpinner", "name": "MinRunTime", "caption": "Mindestlaufzeit", "suffix": " min", "minimum": 0 },
-                        { "type": "NumberSpinner", "name": "SpikeTolerance", "caption": "Kurze Spitzen ignorieren bis", "suffix": " s", "minimum": 0 },
-                        { "type": "NumberSpinner", "name": "OffThreshold", "caption": "Gerät aus unter", "suffix": " W", "digits": 1, "minimum": 0 }
+                        {
+                            "type": "NumberSpinner",
+                            "name": "MinRunTime",
+                            "caption": "Mindestlaufzeit",
+                            "suffix": " min",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "SpikeTolerance",
+                            "caption": "Kurze Spitzen ignorieren bis",
+                            "suffix": " s",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "OffThreshold",
+                            "caption": "Gerät aus unter",
+                            "suffix": " W",
+                            "digits": 1,
+                            "minimum": 0
+                        }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "OffDelay",
+                            "caption": "\"Aus\" erst nach",
+                            "suffix": " s",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "AfterRunGuard",
+                            "caption": "Nachlaufschutz nach Fertig (0 = aus)",
+                            "suffix": " min",
+                            "minimum": 0
+                        }
                     ]
                 },
                 {
                     "type": "Label",
                     "caption": "Kürzere Läufe als die Mindestlaufzeit gelten als Fehlstart und werden nicht gemeldet. Spitzen (z. B. Knitterschutz beim Trockner) setzen die Ende-Erkennung nicht zurück."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Nachlaufschutz: Nach \"Fertig\" werden Anläufe (z. B. Knitterschutz des Trockners) für diese Zeit nicht als neuer Durchgang gewertet. Quittieren oder Tür öffnen beendet den Schutz."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectVariable",
+                            "name": "PauseVariableID",
+                            "caption": "Externe Pause-Variable (optional, true = Pause)",
+                            "validVariableTypes": [
+                                0
+                            ],
+                            "width": "450px"
+                        },
+                        {
+                            "type": "CheckBox",
+                            "name": "PauseInvert",
+                            "caption": "umkehren (false = Pause)"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Zusätzlich lässt sich die Erkennung jederzeit über die Variable \"Erkennung pausiert\" anhalten."
                 }
             ]
         },
@@ -141,9 +275,39 @@
                     "add": true,
                     "delete": true,
                     "columns": [
-                        { "caption": "Aktiv", "name": "Active", "width": "80px", "add": true, "edit": { "type": "CheckBox" } },
-                        { "caption": "Echo-Gerät", "name": "InstanceID", "width": "auto", "add": 0, "edit": { "type": "SelectInstance", "validModules": ["{496AB8B5-396A-40E4-AF41-32F4C48AC90D}"] } },
-                        { "caption": "Lautstärke (0 = unverändert)", "name": "Volume", "width": "230px", "add": 40, "edit": { "type": "NumberSpinner", "minimum": 0, "maximum": 100, "suffix": " %" } }
+                        {
+                            "caption": "Aktiv",
+                            "name": "Active",
+                            "width": "80px",
+                            "add": true,
+                            "edit": {
+                                "type": "CheckBox"
+                            }
+                        },
+                        {
+                            "caption": "Echo-Gerät",
+                            "name": "InstanceID",
+                            "width": "auto",
+                            "add": 0,
+                            "edit": {
+                                "type": "SelectInstance",
+                                "validModules": [
+                                    "{496AB8B5-396A-40E4-AF41-32F4C48AC90D}"
+                                ]
+                            }
+                        },
+                        {
+                            "caption": "Lautstärke (0 = unverändert)",
+                            "name": "Volume",
+                            "width": "230px",
+                            "add": 40,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "suffix": " %"
+                            }
+                        }
                     ]
                 },
                 {
@@ -154,18 +318,151 @@
                             "name": "AnnouncementMode",
                             "caption": "Art der Ausgabe",
                             "options": [
-                                { "caption": "Sprachausgabe auf den gewählten Echos", "value": 0 },
-                                { "caption": "Ankündigung mit Gong (alle Echos im Haushalt)", "value": 1 }
+                                {
+                                    "caption": "Sprachausgabe auf den gewählten Echos",
+                                    "value": 0
+                                },
+                                {
+                                    "caption": "Ankündigung mit Gong (alle Echos im Haushalt)",
+                                    "value": 1
+                                }
                             ]
                         },
-                        { "type": "CheckBox", "name": "RestoreVolume", "caption": "Lautstärke danach wiederherstellen" }
+                        {
+                            "type": "CheckBox",
+                            "name": "RestoreVolume",
+                            "caption": "Lautstärke danach wiederherstellen"
+                        }
                     ]
                 },
-                { "type": "ValidationTextBox", "name": "TextFinished", "caption": "Text bei Fertig", "width": "700px" },
-                { "type": "ValidationTextBox", "name": "TextStart", "caption": "Text bei Start (leer = keine Ansage)", "width": "700px" },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "TextFinished",
+                    "caption": "Text bei Fertig",
+                    "width": "700px"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "TextStart",
+                    "caption": "Text bei Start (leer = keine Ansage)",
+                    "width": "700px"
+                },
                 {
                     "type": "Label",
                     "caption": "Platzhalter: {name} {dauer} {energie} (kWh) {kosten} {start} {uhrzeit} {ende} (voraussichtlich, beim Start) {seit} (nur Erinnerung)"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Anwesenheit und Push-Nachricht",
+            "items": [
+                {
+                    "type": "SelectVariable",
+                    "name": "PresenceVariableID",
+                    "caption": "Anwesenheit (optional, true = jemand zu Hause)",
+                    "width": "600px"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "AlexaWhenAbsent",
+                    "caption": "Alexa auch ansagen, wenn niemand zu Hause ist"
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectInstance",
+                            "name": "PushInstanceID",
+                            "caption": "Visualisierung / WebFront für Push",
+                            "width": "400px"
+                        },
+                        {
+                            "type": "Select",
+                            "name": "PushMode",
+                            "caption": "Push senden",
+                            "options": [
+                                {
+                                    "caption": "nie",
+                                    "value": 0
+                                },
+                                {
+                                    "caption": "nur wenn niemand zu Hause ist",
+                                    "value": 1
+                                },
+                                {
+                                    "caption": "immer",
+                                    "value": 2
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Ohne Anwesenheitsvariable gilt immer \"jemand zu Hause\". Für Telegram o. ä. das eigene Skript unter \"Erweitert\" nutzen ($_IPS['FM_PRESENT'])."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Überwachung",
+            "items": [
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "LongRunPercent",
+                            "caption": "Warnen ab % der Durchschnittsdauer (0 = aus)",
+                            "suffix": " %",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "MaxRunMinutes",
+                            "caption": "oder feste Maximaldauer (0 = automatisch)",
+                            "suffix": " min",
+                            "minimum": 0
+                        }
+                    ]
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "TextLongRun",
+                    "caption": "Text bei zu langer Laufzeit",
+                    "width": "700px"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "TextUnreach",
+                    "caption": "Text wenn Messaktor nicht erreichbar",
+                    "width": "700px"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Die automatische Grenze greift ab 3 gemessenen Durchgängen. Die Erreichbarkeits-Variable wird unter \"Messung\" gewählt."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Steckdose nach Ende ausschalten",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Ja/Nein wird über die Variable \"Steckdose nach Ende ausschalten\" in der Visualisierung gewählt. Voraussetzung: Schaltzustand (STATE) unter \"Messung\"."
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "SwitchOffDelay",
+                    "caption": "Ausschalten nach",
+                    "suffix": " min",
+                    "minimum": 0
+                },
+                {
+                    "type": "Label",
+                    "caption": "Die Fertigmeldung und Erinnerungen bleiben bestehen. Beim Quittieren (oder Tür öffnen) wird die Steckdose automatisch wieder eingeschaltet."
                 }
             ]
         },
@@ -176,31 +473,69 @@
                 {
                     "type": "RowLayout",
                     "items": [
-                        { "type": "NumberSpinner", "name": "RepeatInterval", "caption": "Erinnern alle (0 = aus)", "suffix": " min", "minimum": 0 },
-                        { "type": "NumberSpinner", "name": "RepeatMax", "caption": "höchstens", "suffix": " mal", "minimum": 0 }
+                        {
+                            "type": "NumberSpinner",
+                            "name": "RepeatInterval",
+                            "caption": "Erinnern alle (0 = aus)",
+                            "suffix": " min",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "RepeatMax",
+                            "caption": "höchstens",
+                            "suffix": " mal",
+                            "minimum": 0
+                        }
                     ]
                 },
-                { "type": "ValidationTextBox", "name": "TextRepeat", "caption": "Text der Erinnerung", "width": "700px" },
-                { "type": "Label", "caption": "Erinnerungen enden mit Quittieren, Türöffnung, Neustart des Geräts oder automatischer Quittierung." }
+                {
+                    "type": "ValidationTextBox",
+                    "name": "TextRepeat",
+                    "caption": "Text der Erinnerung",
+                    "width": "700px"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Erinnerungen enden mit Quittieren, Türöffnung, Neustart des Geräts oder automatischer Quittierung."
+                }
             ]
         },
         {
             "type": "ExpansionPanel",
             "caption": "Ruhezeit",
             "items": [
-                { "type": "CheckBox", "name": "QuietEnabled", "caption": "Ruhezeit aktiv" },
+                {
+                    "type": "CheckBox",
+                    "name": "QuietEnabled",
+                    "caption": "Ruhezeit aktiv"
+                },
                 {
                     "type": "RowLayout",
                     "items": [
-                        { "type": "SelectTime", "name": "QuietStart", "caption": "von" },
-                        { "type": "SelectTime", "name": "QuietEnd", "caption": "bis" },
+                        {
+                            "type": "SelectTime",
+                            "name": "QuietStart",
+                            "caption": "von"
+                        },
+                        {
+                            "type": "SelectTime",
+                            "name": "QuietEnd",
+                            "caption": "bis"
+                        },
                         {
                             "type": "Select",
                             "name": "QuietMode",
                             "caption": "Meldung in der Ruhezeit",
                             "options": [
-                                { "caption": "verwerfen", "value": 0 },
-                                { "caption": "nach der Ruhezeit nachholen", "value": 1 }
+                                {
+                                    "caption": "verwerfen",
+                                    "value": 0
+                                },
+                                {
+                                    "caption": "nach der Ruhezeit nachholen",
+                                    "value": 1
+                                }
                             ]
                         }
                     ]
@@ -217,14 +552,36 @@
                     "caption": "Türkontakt (optional, Öffnen quittiert die Meldung)",
                     "width": "600px"
                 },
-                { "type": "CheckBox", "name": "ResetOnPowerOff", "caption": "Ausschalten des Geräts (unter \"Gerät aus\"-Schwelle) quittiert die Meldung" },
-                { "type": "NumberSpinner", "name": "AutoResetMinutes", "caption": "Automatisch quittieren nach (0 = nie)", "suffix": " min", "minimum": 0 },
-                { "type": "NumberSpinner", "name": "PricePerKWh", "caption": "Strompreis", "suffix": " €/kWh", "digits": 4, "minimum": 0 },
+                {
+                    "type": "CheckBox",
+                    "name": "ResetOnPowerOff",
+                    "caption": "Ausschalten des Geräts (unter \"Gerät aus\"-Schwelle) quittiert die Meldung"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "AutoResetMinutes",
+                    "caption": "Automatisch quittieren nach (0 = nie)",
+                    "suffix": " min",
+                    "minimum": 0
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "PricePerKWh",
+                    "caption": "Strompreis",
+                    "suffix": " €/kWh",
+                    "digits": 4,
+                    "minimum": 0
+                },
                 {
                     "type": "SelectScript",
                     "name": "ScriptID",
                     "caption": "Zusätzliches Skript bei Start/Fertig (optional, z. B. Push/Telegram)",
                     "width": "600px"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "EnableArchive",
+                    "caption": "Archivierung für Status, Laufzeit, Energie, Kosten und Statistik einschalten"
                 }
             ]
         }
@@ -233,29 +590,79 @@
         {
             "type": "RowLayout",
             "items": [
-                { "type": "Button", "caption": "Fertigmeldung testen", "onClick": "FMELD_TestAnnouncement($id);" },
-                { "type": "Button", "caption": "Quittieren", "onClick": "FMELD_Acknowledge($id);" }
+                {
+                    "type": "Button",
+                    "caption": "Fertigmeldung testen",
+                    "onClick": "FMELD_TestAnnouncement($id);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Quittieren",
+                    "onClick": "FMELD_Acknowledge($id);"
+                }
             ]
         },
         {
             "type": "RowLayout",
             "items": [
-                { "type": "ValidationTextBox", "name": "FreeText", "caption": "Freier Text", "value": "Das ist eine Testansage.", "width": "400px" },
-                { "type": "Button", "caption": "Sprechen", "onClick": "FMELD_Speak($id, $FreeText);" }
+                {
+                    "type": "ValidationTextBox",
+                    "name": "FreeText",
+                    "caption": "Freier Text",
+                    "value": "Das ist eine Testansage.",
+                    "width": "400px"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Sprechen",
+                    "onClick": "FMELD_Speak($id, $FreeText);"
+                }
             ]
         },
         {
             "type": "RowLayout",
             "items": [
-                { "type": "NumberSpinner", "name": "SimPower", "caption": "Leistung simulieren", "suffix": " W", "digits": 1, "value": 0 },
-                { "type": "Button", "caption": "Wert einspeisen", "onClick": "FMELD_SimulatePower($id, $SimPower);" }
+                {
+                    "type": "NumberSpinner",
+                    "name": "SimPower",
+                    "caption": "Leistung simulieren",
+                    "suffix": " W",
+                    "digits": 1,
+                    "value": 0
+                },
+                {
+                    "type": "Button",
+                    "caption": "Wert einspeisen",
+                    "onClick": "FMELD_SimulatePower($id, $SimPower);"
+                }
             ]
         }
     ],
     "status": [
-        { "code": 102, "icon": "active", "caption": "Fertigmelder aktiv" },
-        { "code": 104, "icon": "inactive", "caption": "Instanz ist inaktiv" },
-        { "code": 201, "icon": "error", "caption": "Bitte eine gültige Leistungsvariable (POWER) auswählen" },
-        { "code": 202, "icon": "error", "caption": "Mindestens ein ausgewähltes Echo-Gerät ist ungültig" }
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Fertigmelder aktiv"
+        },
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "Instanz ist inaktiv"
+        },
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Bitte eine gültige Leistungsvariable (POWER) auswählen"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "Mindestens ein ausgewähltes Echo-Gerät ist ungültig"
+        },
+        {
+            "code": 203,
+            "icon": "error",
+            "caption": "Messaktor nicht erreichbar (UNREACH)"
+        }
     ]
 }

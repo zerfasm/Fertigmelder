@@ -21,10 +21,13 @@ class Fertigmelder extends IPSModule
     // Modul-GUIDs
     private const ECHO_MODULE_ID = '{496AB8B5-396A-40E4-AF41-32F4C48AC90D}';
     private const HM_DEVICE_MODULE_ID = '{EE4A81C6-5C90-4DB7-AD2F-F6BBD521412E}';
+    private const ARCHIVE_MODULE_ID = '{43192F0B-135B-4CE7-A0A7-1475603F3060}';
+    private const WEBFRONT_MODULE_ID = '{3565B1F2-8F7B-4311-A4B6-1BF1D868F39E}';
 
     // Instanzstatus
     private const STATUS_INVALID_POWER_VARIABLE = 201;
     private const STATUS_INVALID_SPEAKER = 202;
+    private const STATUS_UNREACHABLE = 203;
 
     private const CHECK_INTERVAL_MS = 15000;
     private const MAX_INTEGRATION_GAP = 900; // Sekunden: größere Lücken (z. B. Neustart) nicht hochrechnen
@@ -34,11 +37,11 @@ class Fertigmelder extends IPSModule
      * Vorlagen je Gerätetyp. Werte sind praxiserprobte Startpunkte und lassen sich im Formular anpassen.
      */
     private const PRESETS = [
-        1 => ['ApplianceName' => 'Waschmaschine', 'StartThreshold' => 15.0, 'StartDelay' => 60, 'StopThreshold' => 4.0, 'StopDelay' => 300, 'MinRunTime' => 10, 'SpikeTolerance' => 30, 'OffThreshold' => 0.5, 'TextFinished' => 'Die Waschmaschine ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Die Waschmaschine ist seit {seit} fertig.'],
-        2 => ['ApplianceName' => 'Trockner', 'StartThreshold' => 100.0, 'StartDelay' => 60, 'StopThreshold' => 20.0, 'StopDelay' => 180, 'MinRunTime' => 10, 'SpikeTolerance' => 60, 'OffThreshold' => 0.5, 'TextFinished' => 'Der Trockner ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Der Trockner ist seit {seit} fertig.'],
-        3 => ['ApplianceName' => 'Wärmepumpentrockner', 'StartThreshold' => 50.0, 'StartDelay' => 60, 'StopThreshold' => 10.0, 'StopDelay' => 240, 'MinRunTime' => 15, 'SpikeTolerance' => 60, 'OffThreshold' => 0.5, 'TextFinished' => 'Der Trockner ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Der Trockner ist seit {seit} fertig.'],
-        4 => ['ApplianceName' => 'Spülmaschine', 'StartThreshold' => 15.0, 'StartDelay' => 60, 'StopThreshold' => 3.0, 'StopDelay' => 600, 'MinRunTime' => 20, 'SpikeTolerance' => 30, 'OffThreshold' => 0.5, 'TextFinished' => 'Die Spülmaschine ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Die Spülmaschine ist seit {seit} fertig.'],
-        5 => ['ApplianceName' => 'Kaffeemaschine', 'StartThreshold' => 500.0, 'StartDelay' => 5, 'StopThreshold' => 20.0, 'StopDelay' => 60, 'MinRunTime' => 1, 'SpikeTolerance' => 10, 'OffThreshold' => 0.5, 'TextFinished' => 'Der Kaffee ist fertig.', 'TextRepeat' => 'Erinnerung: Der Kaffee ist seit {seit} fertig.'],
+        1 => ['ApplianceName' => 'Waschmaschine', 'StartThreshold' => 15.0, 'StartDelay' => 60, 'StopThreshold' => 4.0, 'StopDelay' => 300, 'MinRunTime' => 10, 'SpikeTolerance' => 30, 'OffThreshold' => 0.5, 'OffDelay' => 60, 'AfterRunGuard' => 0, 'TextFinished' => 'Die Waschmaschine ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Die Waschmaschine ist seit {seit} fertig.'],
+        2 => ['ApplianceName' => 'Trockner', 'StartThreshold' => 100.0, 'StartDelay' => 60, 'StopThreshold' => 20.0, 'StopDelay' => 180, 'MinRunTime' => 10, 'SpikeTolerance' => 60, 'OffThreshold' => 0.5, 'OffDelay' => 60, 'AfterRunGuard' => 30, 'TextFinished' => 'Der Trockner ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Der Trockner ist seit {seit} fertig.'],
+        3 => ['ApplianceName' => 'Wärmepumpentrockner', 'StartThreshold' => 50.0, 'StartDelay' => 60, 'StopThreshold' => 10.0, 'StopDelay' => 240, 'MinRunTime' => 15, 'SpikeTolerance' => 60, 'OffThreshold' => 0.5, 'OffDelay' => 60, 'AfterRunGuard' => 30, 'TextFinished' => 'Der Trockner ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Der Trockner ist seit {seit} fertig.'],
+        4 => ['ApplianceName' => 'Spülmaschine', 'StartThreshold' => 15.0, 'StartDelay' => 60, 'StopThreshold' => 3.0, 'StopDelay' => 600, 'MinRunTime' => 20, 'SpikeTolerance' => 30, 'OffThreshold' => 0.5, 'OffDelay' => 60, 'AfterRunGuard' => 0, 'TextFinished' => 'Die Spülmaschine ist fertig. Laufzeit {dauer}.', 'TextRepeat' => 'Erinnerung: Die Spülmaschine ist seit {seit} fertig.'],
+        5 => ['ApplianceName' => 'Kaffeemaschine', 'StartThreshold' => 500.0, 'StartDelay' => 5, 'StopThreshold' => 20.0, 'StopDelay' => 60, 'MinRunTime' => 1, 'SpikeTolerance' => 10, 'OffThreshold' => 0.5, 'OffDelay' => 60, 'AfterRunGuard' => 0, 'TextFinished' => 'Der Kaffee ist fertig.', 'TextRepeat' => 'Erinnerung: Der Kaffee ist seit {seit} fertig.'],
     ];
 
     public function Create()
@@ -65,6 +68,10 @@ class Fertigmelder extends IPSModule
         $this->RegisterPropertyInteger('MinRunTime', 10);
         $this->RegisterPropertyInteger('SpikeTolerance', 30);
         $this->RegisterPropertyFloat('OffThreshold', 0.5);
+        $this->RegisterPropertyInteger('OffDelay', 60);
+        $this->RegisterPropertyInteger('AfterRunGuard', 0);
+        $this->RegisterPropertyInteger('PauseVariableID', 0);
+        $this->RegisterPropertyBoolean('PauseInvert', false);
 
         // Ansage
         $this->RegisterPropertyString('Speakers', '[]');
@@ -73,6 +80,25 @@ class Fertigmelder extends IPSModule
         $this->RegisterPropertyString('TextFinished', 'Die Waschmaschine ist fertig. Laufzeit {dauer}.');
         $this->RegisterPropertyString('TextStart', '');
         $this->RegisterPropertyString('TextRepeat', 'Erinnerung: Die Waschmaschine ist seit {seit} fertig.');
+
+        // Anwesenheit und Push
+        $this->RegisterPropertyInteger('PresenceVariableID', 0);
+        $this->RegisterPropertyBoolean('AlexaWhenAbsent', false);
+        $this->RegisterPropertyInteger('PushInstanceID', 0);
+        $this->RegisterPropertyInteger('PushMode', 1); // 0 = nie, 1 = nur bei Abwesenheit, 2 = immer
+
+        // Überwachung
+        $this->RegisterPropertyInteger('LongRunPercent', 200);
+        $this->RegisterPropertyInteger('MaxRunMinutes', 0);
+        $this->RegisterPropertyString('TextLongRun', 'Achtung: {name} läuft schon {dauer}. Das ist ungewöhnlich lang.');
+        $this->RegisterPropertyInteger('UnreachVariableID', 0);
+        $this->RegisterPropertyString('TextUnreach', 'Achtung: Die Messsteckdose für {name} ist nicht erreichbar.');
+
+        // Steckdose nach Ende ausschalten
+        $this->RegisterPropertyInteger('SwitchOffDelay', 5);
+
+        // Statistik
+        $this->RegisterPropertyBoolean('EnableArchive', true);
 
         // Erinnerung
         $this->RegisterPropertyInteger('RepeatInterval', 0);
@@ -105,6 +131,10 @@ class Fertigmelder extends IPSModule
         $this->RegisterAttributeString('SavedVolumes', '{}');
         $this->RegisterAttributeString('PendingText', '');
         $this->RegisterAttributeString('History', '[]');
+        $this->RegisterAttributeInteger('OffSince', 0);
+        $this->RegisterAttributeBoolean('LongRunWarned', false);
+        $this->RegisterAttributeBoolean('SwitchedOffByModule', false);
+        $this->RegisterAttributeString('StatPeriod', '');
 
         // Timer
         $this->RegisterTimer('CheckTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerCheck", "");');
@@ -112,6 +142,8 @@ class Fertigmelder extends IPSModule
         $this->RegisterTimer('RestoreTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerRestore", "");');
         $this->RegisterTimer('QuietTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerQuiet", "");');
         $this->RegisterTimer('AutoResetTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerAutoReset", "");');
+        $this->RegisterTimer('SwitchOffTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerSwitchOff", "");');
+        $this->RegisterTimer('StatTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerStat", "");');
 
         $this->CreateProfiles();
     }
@@ -138,17 +170,30 @@ class Fertigmelder extends IPSModule
         $this->CreateProfiles();
         $this->RegisterVariableInteger('Status', 'Status', 'FMELD.Status', 1);
         $this->RegisterVariableInteger('Runtime', 'Laufzeit', 'FMELD.Minutes', 2);
-        $this->RegisterVariableInteger('StartTime', 'Gestartet', '~UnixTimestamp', 3);
-        $this->RegisterVariableInteger('ExpectedEnd', 'Voraussichtliches Ende', '~UnixTimestamp', 4);
-        $this->RegisterVariableInteger('EndTime', 'Zuletzt fertig', '~UnixTimestamp', 5);
-        $this->RegisterVariableFloat('Energy', 'Energie (Durchgang)', '~Electricity', 6);
-        $this->RegisterVariableFloat('Cost', 'Kosten (Durchgang)', '~Euro', 7);
-        $this->RegisterVariableInteger('Cycles', 'Anzahl Durchgänge', '', 8);
+        $this->RegisterVariableInteger('Progress', 'Fortschritt', 'FMELD.Percent', 3);
+        $this->RegisterVariableInteger('Remaining', 'Restzeit', 'FMELD.Minutes', 4);
+        $this->RegisterVariableInteger('StartTime', 'Gestartet', '~UnixTimestamp', 5);
+        $this->RegisterVariableInteger('ExpectedEnd', 'Voraussichtliches Ende', '~UnixTimestamp', 6);
+        $this->RegisterVariableInteger('EndTime', 'Zuletzt fertig', '~UnixTimestamp', 7);
+        $this->RegisterVariableFloat('Energy', 'Energie (Durchgang)', '~Electricity', 8);
+        $this->RegisterVariableFloat('Cost', 'Kosten (Durchgang)', '~Euro', 9);
+        $this->RegisterVariableInteger('Cycles', 'Anzahl Durchgänge', '', 10);
+        $this->RegisterVariableString('Display', 'Anzeige', '~HTMLBox', 11);
         $announceIsNew = @IPS_GetObjectIDByIdent('AnnouncementsEnabled', $this->InstanceID) === false;
-        $this->RegisterVariableBoolean('AnnouncementsEnabled', 'Ansagen aktiv', '~Switch', 9);
-        $this->RegisterVariableInteger('Acknowledge', 'Quittieren', 'FMELD.Acknowledge', 10);
+        $this->RegisterVariableBoolean('AnnouncementsEnabled', 'Ansagen aktiv', '~Switch', 12);
+        $this->RegisterVariableInteger('Acknowledge', 'Quittieren', 'FMELD.Acknowledge', 13);
+        $this->RegisterVariableBoolean('Paused', 'Erkennung pausiert', '~Switch', 14);
+        $this->RegisterVariableBoolean('AutoSwitchOff', 'Steckdose nach Ende ausschalten', 'FMELD.SwitchOff', 15);
+        $this->RegisterVariableInteger('CyclesMonth', 'Durchgänge (Monat)', '', 20);
+        $this->RegisterVariableFloat('EnergyMonth', 'Energie (Monat)', '~Electricity', 21);
+        $this->RegisterVariableFloat('CostMonth', 'Kosten (Monat)', '~Euro', 22);
+        $this->RegisterVariableInteger('CyclesYear', 'Durchgänge (Jahr)', '', 23);
+        $this->RegisterVariableFloat('EnergyYear', 'Energie (Jahr)', '~Electricity', 24);
+        $this->RegisterVariableFloat('CostYear', 'Kosten (Jahr)', '~Euro', 25);
         $this->EnableAction('AnnouncementsEnabled');
         $this->EnableAction('Acknowledge');
+        $this->EnableAction('Paused');
+        $this->EnableAction('AutoSwitchOff');
 
         if ($announceIsNew) {
             // Erstinbetriebnahme: Ansagen standardmäßig aktiv
@@ -168,34 +213,28 @@ class Fertigmelder extends IPSModule
         $this->RegisterMessage($powerID, VM_UPDATE);
         $this->RegisterReference($powerID);
 
-        foreach (['EnergyVariableID', 'SwitchVariableID', 'DoorVariableID'] as $property) {
+        foreach (['EnergyVariableID', 'SwitchVariableID', 'DoorVariableID', 'PauseVariableID', 'PresenceVariableID', 'UnreachVariableID'] as $property) {
             $id = $this->ReadPropertyInteger($property);
             if ($id > 0 && IPS_VariableExists($id)) {
                 $this->RegisterReference($id);
-                if ($property !== 'EnergyVariableID') {
+                if ($property !== 'EnergyVariableID' && $property !== 'PresenceVariableID') {
                     $this->RegisterMessage($id, VM_UPDATE);
                 }
             }
         }
-        $hmID = $this->ReadPropertyInteger('HMInstanceID');
-        if ($hmID > 0 && IPS_InstanceExists($hmID)) {
-            $this->RegisterReference($hmID);
+        foreach (['HMInstanceID', 'PushInstanceID'] as $property) {
+            $id = $this->ReadPropertyInteger($property);
+            if ($id > 0 && IPS_InstanceExists($id)) {
+                $this->RegisterReference($id);
+            }
         }
         $scriptID = $this->ReadPropertyInteger('ScriptID');
         if ($scriptID > 0 && IPS_ScriptExists($scriptID)) {
             $this->RegisterReference($scriptID);
         }
-
-        $speakersValid = true;
         foreach ($this->GetSpeakers(false) as $speaker) {
-            $id = (int) $speaker['InstanceID'];
-            if ($id > 0 && IPS_InstanceExists($id)) {
-                $this->RegisterReference($id);
-                if (IPS_GetInstance($id)['ModuleInfo']['ModuleID'] !== self::ECHO_MODULE_ID) {
-                    $speakersValid = false;
-                }
-            } else {
-                $speakersValid = false;
+            if ($speaker['InstanceID'] > 0 && IPS_InstanceExists($speaker['InstanceID'])) {
+                $this->RegisterReference($speaker['InstanceID']);
             }
         }
 
@@ -205,7 +244,10 @@ class Fertigmelder extends IPSModule
             return;
         }
 
-        $this->SetStatus($speakersValid ? IS_ACTIVE : self::STATUS_INVALID_SPEAKER);
+        $this->RefreshInstanceStatus();
+        $this->SetupArchive();
+        $this->RollOverStatistics();
+        $this->SetTimerInterval('StatTimer', 3600 * 1000);
 
         // Nach Änderungen und nach Neustart den aktuellen Wert neu bewerten
         $this->ProcessSample((float) GetValue($powerID));
@@ -213,6 +255,7 @@ class Fertigmelder extends IPSModule
         if ($this->GetValue('Status') === self::STATE_FINISHED) {
             $this->ScheduleFinishedTimers(false);
         }
+        $this->UpdateDisplay();
     }
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
@@ -234,16 +277,45 @@ class Fertigmelder extends IPSModule
         if (!$changed) {
             return;
         }
+        $value = $Data[0];
 
-        if ($SenderID === $this->ReadPropertyInteger('DoorVariableID') && $this->IsTruthy($Data[0])) {
-            $this->SendDebug('Tür', 'Tür geöffnet', 0);
-            if ($this->GetValue('Status') === self::STATE_FINISHED) {
-                $this->Acknowledge();
+        if ($SenderID === $this->ReadPropertyInteger('DoorVariableID')) {
+            if ($this->IsTruthy($value)) {
+                $this->SendDebug('Tür', 'Tür geöffnet', 0);
+                if ($this->GetValue('Status') === self::STATE_FINISHED) {
+                    $this->Acknowledge();
+                }
             }
             return;
         }
 
-        if ($SenderID === $this->ReadPropertyInteger('SwitchVariableID') && !$this->IsTruthy($Data[0])) {
+        if ($SenderID === $this->ReadPropertyInteger('PauseVariableID')) {
+            $this->SendDebug('Pause', 'Externe Pause-Variable geändert: ' . json_encode($value), 0);
+            $this->Reevaluate();
+            return;
+        }
+
+        if ($SenderID === $this->ReadPropertyInteger('UnreachVariableID')) {
+            $this->RefreshInstanceStatus();
+            if ($this->IsTruthy($value)) {
+                $this->LogMessage(sprintf('%s: Messaktor nicht erreichbar', $this->ReadPropertyString('ApplianceName')), KL_WARNING);
+                $this->Notify($this->RenderText($this->ReadPropertyString('TextUnreach'), $this->BuildContext($this->Now(), $this->Now())), false);
+            } else {
+                $this->SendDebug('Erreichbarkeit', 'Messaktor wieder erreichbar', 0);
+            }
+            return;
+        }
+
+        if ($SenderID === $this->ReadPropertyInteger('SwitchVariableID')) {
+            if ($this->IsTruthy($value)) {
+                $this->SendDebug('Schalter', 'Steckdose eingeschaltet', 0);
+                $this->WriteAttributeBoolean('SwitchedOffByModule', false);
+                return;
+            }
+            if ($this->ReadAttributeBoolean('SwitchedOffByModule')) {
+                $this->SendDebug('Schalter', 'Steckdose vom Fertigmelder ausgeschaltet, Fertigmeldung bleibt bestehen', 0);
+                return;
+            }
             $this->SendDebug('Schalter', 'Steckdose ausgeschaltet', 0);
             if (!$this->Lock()) {
                 return;
@@ -260,13 +332,21 @@ class Fertigmelder extends IPSModule
     {
         switch ($Ident) {
             case 'AnnouncementsEnabled':
-                $this->SetValue('AnnouncementsEnabled', (bool) $Value);
+            case 'AutoSwitchOff':
+                $this->SetValue($Ident, (bool) $Value);
+                if ($Ident === 'AutoSwitchOff' && !$Value) {
+                    $this->SetTimerInterval('SwitchOffTimer', 0);
+                }
+                break;
+            case 'Paused':
+                $this->SetValue('Paused', (bool) $Value);
+                $this->Reevaluate();
                 break;
             case 'Acknowledge':
                 $this->Acknowledge();
                 break;
             case 'TimerCheck':
-                $this->OnCheckTimer();
+                $this->Reevaluate();
                 break;
             case 'TimerRepeat':
                 $this->OnRepeatTimer();
@@ -280,6 +360,12 @@ class Fertigmelder extends IPSModule
             case 'TimerAutoReset':
                 $this->SetTimerInterval('AutoResetTimer', 0);
                 $this->Acknowledge();
+                break;
+            case 'TimerSwitchOff':
+                $this->OnSwitchOffTimer();
+                break;
+            case 'TimerStat':
+                $this->RollOverStatistics();
                 break;
             default:
                 throw new Exception('Ungültiger Ident: ' . $Ident);
@@ -373,7 +459,7 @@ class Fertigmelder extends IPSModule
             }
         }
 
-        $found = ['POWER' => 0, 'ENERGY_COUNTER' => 0, 'STATE' => 0];
+        $found = ['POWER' => 0, 'ENERGY_COUNTER' => 0, 'STATE' => 0, 'UNREACH' => 0];
         foreach ($candidates as $id) {
             foreach (array_keys($found) as $ident) {
                 if ($found[$ident] === 0) {
@@ -400,6 +486,10 @@ class Fertigmelder extends IPSModule
         if ($found['STATE'] > 0) {
             $this->UpdateFormField('SwitchVariableID', 'value', $found['STATE']);
             $result .= "\nSchaltzustand: " . IPS_GetLocation($found['STATE']);
+        }
+        if ($found['UNREACH'] > 0) {
+            $this->UpdateFormField('UnreachVariableID', 'value', $found['UNREACH']);
+            $result .= "\nErreichbarkeit: " . IPS_GetLocation($found['UNREACH']);
         }
         return $result . "\n\nBitte Änderungen übernehmen.";
     }
@@ -429,7 +519,8 @@ class Fertigmelder extends IPSModule
         }
     }
 
-    private function OnCheckTimer(): void
+    /** Mit dem zuletzt gemeldeten Leistungswert neu bewerten (Prüf-Timer, Pause geändert). */
+    private function Reevaluate(): void
     {
         if (!$this->Lock()) {
             return;
@@ -459,14 +550,34 @@ class Fertigmelder extends IPSModule
     {
         $state = (int) $this->GetValue('Status');
 
+        if ($this->IsPaused()) {
+            // Erkennung angehalten: alle laufenden Prüfungen verwerfen, Status bleibt unverändert
+            foreach (['AboveSince', 'BelowSince', 'SpikeSince', 'OffSince'] as $attribute) {
+                $this->WriteAttributeInteger($attribute, 0);
+            }
+            if ($state === self::STATE_RUNNING) {
+                $this->UpdateLiveValues($now);
+            }
+            $this->SetCheckTimer(false);
+            return;
+        }
+
         if ($state === self::STATE_RUNNING) {
             $this->EvaluateRunning($power, $now);
         } else {
             $this->EvaluateIdle($state, $power, $now);
         }
 
-        $needTimer = $this->GetValue('Status') === self::STATE_RUNNING || $this->ReadAttributeInteger('AboveSince') > 0;
-        $interval = $needTimer ? self::CHECK_INTERVAL_MS : 0;
+        $this->SetCheckTimer(
+            $this->GetValue('Status') === self::STATE_RUNNING
+            || $this->ReadAttributeInteger('AboveSince') > 0
+            || $this->ReadAttributeInteger('OffSince') > 0
+        );
+    }
+
+    private function SetCheckTimer(bool $needed): void
+    {
+        $interval = $needed ? self::CHECK_INTERVAL_MS : 0;
         if ($this->GetTimerInterval('CheckTimer') !== $interval) {
             $this->SetTimerInterval('CheckTimer', $interval);
         }
@@ -475,6 +586,18 @@ class Fertigmelder extends IPSModule
     private function EvaluateIdle(int $state, float $power, int $now): void
     {
         if ($power >= $this->ReadPropertyFloat('StartThreshold')) {
+            $this->WriteAttributeInteger('OffSince', 0);
+
+            // Nachlaufschutz: nach "Fertig" kurze Anläufe (Knitterschutz) nicht als neuen Durchgang werten
+            $guard = $this->ReadPropertyInteger('AfterRunGuard') * 60;
+            if ($state === self::STATE_FINISHED && $guard > 0 && $now - $this->ReadAttributeInteger('FinishedAt') < $guard) {
+                if ($this->ReadAttributeInteger('AboveSince') !== 0) {
+                    $this->WriteAttributeInteger('AboveSince', 0);
+                }
+                $this->SendDebug('Erkennung', sprintf('Nachlaufschutz aktiv, %.1f W ignoriert', $power), 0);
+                return;
+            }
+
             $above = $this->ReadAttributeInteger('AboveSince');
             if ($above === 0) {
                 $above = $now;
@@ -495,17 +618,33 @@ class Fertigmelder extends IPSModule
         $offThreshold = $this->ReadPropertyFloat('OffThreshold');
         $isOff = $offThreshold > 0 && $power < $offThreshold;
 
-        if ($state === self::STATE_FINISHED) {
-            if ($isOff && $this->ReadPropertyBoolean('ResetOnPowerOff')) {
-                $this->SendDebug('Status', 'Gerät ausgeschaltet, Fertigmeldung automatisch quittiert', 0);
-                $this->ResetToIdle(self::STATE_OFF);
+        // Wechsel nach "Aus" nur, wenn er auch ausgelöst werden kann
+        $offPending = $isOff && (
+            $state === self::STATE_READY
+            || ($state === self::STATE_FINISHED && $this->ReadPropertyBoolean('ResetOnPowerOff') && !$this->ReadAttributeBoolean('SwitchedOffByModule'))
+        );
+        if (!$offPending) {
+            $this->WriteAttributeInteger('OffSince', 0);
+            if ($state === self::STATE_OFF && !$isOff) {
+                $this->SetState(self::STATE_READY);
             }
             return;
         }
 
-        $newState = $isOff ? self::STATE_OFF : self::STATE_READY;
-        if ($newState !== $state) {
-            $this->SetState($newState);
+        $offSince = $this->ReadAttributeInteger('OffSince');
+        if ($offSince === 0) {
+            $offSince = $now;
+            $this->WriteAttributeInteger('OffSince', $offSince);
+        }
+        if ($now - $offSince < $this->ReadPropertyInteger('OffDelay')) {
+            return;
+        }
+        $this->WriteAttributeInteger('OffSince', 0);
+        if ($state === self::STATE_FINISHED) {
+            $this->SendDebug('Status', 'Gerät ausgeschaltet, Fertigmeldung automatisch quittiert', 0);
+            $this->ResetToIdle(self::STATE_OFF);
+        } else {
+            $this->SetState(self::STATE_OFF);
         }
     }
 
@@ -513,6 +652,7 @@ class Fertigmelder extends IPSModule
     {
         $runStart = $this->ReadAttributeInteger('RunStart');
         $this->UpdateLiveValues($now);
+        $this->CheckLongRun($now);
 
         if ($power < $this->ReadPropertyFloat('StopThreshold')) {
             $this->WriteAttributeInteger('SpikeSince', 0);
@@ -549,33 +689,71 @@ class Fertigmelder extends IPSModule
         }
     }
 
+    /** Warnung, wenn ein Durchgang ungewöhnlich lange dauert (einmal je Durchgang). */
+    private function CheckLongRun(int $now): void
+    {
+        if ($this->ReadAttributeBoolean('LongRunWarned')) {
+            return;
+        }
+        $limit = $this->GetLongRunLimit();
+        $elapsed = $now - $this->ReadAttributeInteger('RunStart');
+        if ($limit <= 0 || $elapsed <= $limit) {
+            return;
+        }
+        $this->WriteAttributeBoolean('LongRunWarned', true);
+        $this->SendDebug('Überwachung', sprintf('Ungewöhnlich lange Laufzeit (%d min, Grenze %d min)', intdiv($elapsed, 60), intdiv($limit, 60)), 0);
+        $context = $this->BuildContext($now, $now);
+        $text = $this->RenderText($this->ReadPropertyString('TextLongRun'), $context);
+        $this->Notify($text, false);
+        $this->RunUserScript('LongRun', $text, $context);
+    }
+
+    /** Grenze in Sekunden: feste Maximaldauer oder Prozent der Durchschnittsdauer (ab 3 Durchgängen). */
+    private function GetLongRunLimit(): int
+    {
+        $max = $this->ReadPropertyInteger('MaxRunMinutes');
+        if ($max > 0) {
+            return $max * 60;
+        }
+        $percent = $this->ReadPropertyInteger('LongRunPercent');
+        $history = json_decode($this->ReadAttributeString('History'), true) ?: [];
+        if ($percent <= 0 || count($history) < 3) {
+            return 0;
+        }
+        return (int) round($this->GetAverageDuration() * $percent / 100);
+    }
+
     private function StartRun(int $start, int $now): void
     {
         $this->StopReminders();
         $this->SetTimerInterval('AutoResetTimer', 0);
+        $this->SetTimerInterval('SwitchOffTimer', 0);
 
         $this->WriteAttributeInteger('RunStart', $start);
         $this->WriteAttributeInteger('AboveSince', 0);
         $this->WriteAttributeInteger('BelowSince', 0);
         $this->WriteAttributeInteger('SpikeSince', 0);
+        $this->WriteAttributeInteger('OffSince', 0);
+        $this->WriteAttributeBoolean('LongRunWarned', false);
         $this->WriteAttributeInteger('IntegratedUntil', $now);
         $this->WriteAttributeFloat('EnergyWh', $this->ReadAttributeFloat('LastPower') * ($now - $start) / 3600);
         $counter = $this->ReadCounter();
         $this->WriteAttributeFloat('CounterStart', $counter ?? -1.0);
 
         $average = $this->GetAverageDuration();
-        $this->SetState(self::STATE_RUNNING);
         $this->SetValue('StartTime', $start);
         $this->SetValue('ExpectedEnd', $average > 0 ? $start + $average : 0);
         $this->SetValue('Runtime', intdiv($now - $start, 60));
         $this->SetValue('Energy', 0.0);
         $this->SetValue('Cost', 0.0);
+        $this->SetState(self::STATE_RUNNING);
+        $this->UpdateLiveValues($now);
 
         $context = $this->BuildContext($now, $now);
         $this->SendDebug('Status', 'Programm gestartet', 0);
         $startText = trim($this->ReadPropertyString('TextStart'));
         if ($startText !== '') {
-            $this->Announce($this->RenderText($startText, $context));
+            $this->Notify($this->RenderText($startText, $context), true);
         }
         $this->RunUserScript('Start', '', $context);
     }
@@ -591,6 +769,7 @@ class Fertigmelder extends IPSModule
         $this->SetValue('ExpectedEnd', 0);
         $this->SetValue('Cycles', $this->GetValue('Cycles') + 1);
         $this->AddHistory($context['duration']);
+        $this->AddToStatistics($context['energy'], $context['cost']);
 
         $this->WriteAttributeInteger('FinishedAt', $end);
         $this->WriteAttributeInteger('RepeatCount', 0);
@@ -600,8 +779,9 @@ class Fertigmelder extends IPSModule
 
         $this->SendDebug('Status', sprintf('Programm fertig nach %d min, %.3f kWh', intdiv($context['duration'], 60), $context['energy']), 0);
         $text = $this->RenderText($this->ReadPropertyString('TextFinished'), $context);
-        $this->Announce($text);
+        $this->Notify($text, true);
         $this->ScheduleFinishedTimers(true);
+        $this->ScheduleSwitchOff();
         $this->RunUserScript('Finished', $text, $context);
     }
 
@@ -619,11 +799,19 @@ class Fertigmelder extends IPSModule
     {
         $this->StopReminders();
         $this->SetTimerInterval('AutoResetTimer', 0);
-        $this->WriteAttributeInteger('AboveSince', 0);
-        $this->WriteAttributeInteger('BelowSince', 0);
-        $this->WriteAttributeInteger('SpikeSince', 0);
+        $this->SetTimerInterval('SwitchOffTimer', 0);
+        foreach (['AboveSince', 'BelowSince', 'SpikeSince', 'OffSince'] as $attribute) {
+            $this->WriteAttributeInteger($attribute, 0);
+        }
         $this->SetValue('ExpectedEnd', 0);
         $this->SetTimerInterval('CheckTimer', 0);
+
+        // Vom Fertigmelder ausgeschaltete Steckdose beim Quittieren wieder einschalten
+        if ($this->ReadAttributeBoolean('SwitchedOffByModule')) {
+            $this->WriteAttributeBoolean('SwitchedOffByModule', false);
+            $this->SwitchSocket(true);
+        }
+
         if ($state === null) {
             $offThreshold = $this->ReadPropertyFloat('OffThreshold');
             $state = ($offThreshold > 0 && $this->ReadAttributeFloat('LastPower') < $offThreshold) ? self::STATE_OFF : self::STATE_READY;
@@ -638,6 +826,7 @@ class Fertigmelder extends IPSModule
             $this->SendDebug('Status', 'Neuer Status: ' . $names[$state], 0);
             $this->SetValue('Status', $state);
         }
+        $this->UpdateDisplay();
     }
 
     private function UpdateLiveValues(int $now): void
@@ -649,6 +838,203 @@ class Fertigmelder extends IPSModule
         }
         $this->SetValue('Energy', round($context['energy'], 3));
         $this->SetValue('Cost', round($context['cost'], 2));
+        $this->UpdateDisplay();
+    }
+
+    // ------------------------------------------------------------------
+    // Fortschritt und Anzeige
+    // ------------------------------------------------------------------
+
+    private function UpdateDisplay(): void
+    {
+        $state = (int) $this->GetValue('Status');
+        $now = $this->Now();
+        $progress = 0;
+        $remaining = 0;
+        if ($state === self::STATE_RUNNING) {
+            $average = $this->GetAverageDuration();
+            $elapsed = max(0, $now - $this->ReadAttributeInteger('RunStart'));
+            if ($average > 0) {
+                $progress = min(99, (int) floor($elapsed / $average * 100));
+                $remaining = max(0, (int) ceil(($average - $elapsed) / 60));
+            }
+        } elseif ($state === self::STATE_FINISHED) {
+            $progress = 100;
+        }
+        if ($this->GetValue('Progress') !== $progress) {
+            $this->SetValue('Progress', $progress);
+        }
+        if ($this->GetValue('Remaining') !== $remaining) {
+            $this->SetValue('Remaining', $remaining);
+        }
+
+        $html = $this->BuildDisplayHtml($state, $progress, $remaining);
+        if ($this->GetValue('Display') !== $html) {
+            $this->SetValue('Display', $html);
+        }
+    }
+
+    private function BuildDisplayHtml(int $state, int $progress, int $remaining): string
+    {
+        $labels = [self::STATE_OFF => 'Aus', self::STATE_READY => 'Bereit', self::STATE_RUNNING => 'Läuft', self::STATE_FINISHED => 'Fertig'];
+        $colors = [self::STATE_OFF => '#808080', self::STATE_READY => '#2E86DE', self::STATE_RUNNING => '#F39C12', self::STATE_FINISHED => '#27AE60'];
+        $name = htmlspecialchars($this->ReadPropertyString('ApplianceName'));
+        $label = $labels[$state] ?? '';
+        if ($this->GetValue('Paused')) {
+            $label .= ' (pausiert)';
+        }
+        $energy = number_format((float) $this->GetValue('Energy'), 2, ',', '.');
+        $cost = number_format((float) $this->GetValue('Cost'), 2, ',', '.');
+
+        $details = '';
+        if ($state === self::STATE_RUNNING) {
+            $details = sprintf('Läuft seit %d min', (int) $this->GetValue('Runtime'));
+            $expected = (int) $this->GetValue('ExpectedEnd');
+            if ($expected > 0) {
+                $details .= sprintf(' · noch ca. %d min · Ende ca. %s Uhr', $remaining, date('H:i', $expected));
+            }
+            $details .= sprintf(' · %s kWh', $energy);
+        } elseif ($state === self::STATE_FINISHED) {
+            $details = sprintf('Fertig seit %s Uhr · Laufzeit %d min · %s kWh · %s €', date('H:i', (int) $this->GetValue('EndTime')), (int) $this->GetValue('Runtime'), $energy, $cost);
+        } elseif ((int) $this->GetValue('EndTime') > 0) {
+            $details = sprintf('Zuletzt fertig %s · %s kWh · %s €', date('d.m. H:i', (int) $this->GetValue('EndTime')), $energy, $cost);
+        }
+
+        $bar = '';
+        if ($state === self::STATE_RUNNING || $state === self::STATE_FINISHED) {
+            $bar = sprintf(
+                '<div style="height:8px;border-radius:4px;background:rgba(128,128,128,0.25);margin:6px 0;overflow:hidden">' .
+                '<div style="height:100%%;width:%d%%;background:%s"></div></div>',
+                $progress,
+                $colors[$state]
+            );
+        }
+        return sprintf(
+            '<div style="font-family:inherit;padding:4px 2px">' .
+            '<div style="display:flex;justify-content:space-between;align-items:baseline">' .
+            '<span style="font-size:1.1em;font-weight:600">%s</span>' .
+            '<span style="color:%s;font-weight:600">%s%s</span></div>%s' .
+            '<div style="opacity:0.75;font-size:0.9em">%s</div></div>',
+            $name,
+            $colors[$state] ?? '#808080',
+            htmlspecialchars($label),
+            ($state === self::STATE_RUNNING && $progress > 0) ? ' · ' . $progress . ' %' : '',
+            $bar,
+            htmlspecialchars($details)
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // Steckdose nach Ende ausschalten
+    // ------------------------------------------------------------------
+
+    private function ScheduleSwitchOff(): void
+    {
+        if (!$this->GetValue('AutoSwitchOff') || !$this->HasSwitchVariable()) {
+            return;
+        }
+        $delay = max(0, $this->ReadPropertyInteger('SwitchOffDelay'));
+        $this->SendDebug('Steckdose', sprintf('Ausschalten in %d min geplant', $delay), 0);
+        $this->SetTimerInterval('SwitchOffTimer', max(1, $delay * 60) * 1000);
+    }
+
+    private function OnSwitchOffTimer(): void
+    {
+        $this->SetTimerInterval('SwitchOffTimer', 0);
+        if ($this->GetValue('Status') !== self::STATE_FINISHED || !$this->GetValue('AutoSwitchOff')) {
+            return;
+        }
+        // Sicherheit: nie ausschalten, wenn das Gerät gerade wieder Leistung zieht
+        if ($this->ReadAttributeFloat('LastPower') >= $this->ReadPropertyFloat('StopThreshold')) {
+            $this->SendDebug('Steckdose', 'Ausschalten abgebrochen, Gerät zieht noch Leistung', 0);
+            return;
+        }
+        $this->WriteAttributeBoolean('SwitchedOffByModule', true);
+        if (!$this->SwitchSocket(false)) {
+            $this->WriteAttributeBoolean('SwitchedOffByModule', false);
+        }
+    }
+
+    private function SwitchSocket(bool $on): bool
+    {
+        if (!$this->HasSwitchVariable()) {
+            return false;
+        }
+        $id = $this->ReadPropertyInteger('SwitchVariableID');
+        try {
+            $result = @RequestAction($id, $on);
+        } catch (Throwable $e) {
+            $result = false;
+            $this->LogMessage('Steckdose schalten fehlgeschlagen: ' . $e->getMessage(), KL_WARNING);
+        }
+        $this->SendDebug('Steckdose', ($on ? 'Einschalten' : 'Ausschalten') . ($result !== false ? ' OK' : ' FEHLER'), 0);
+        return $result !== false;
+    }
+
+    private function HasSwitchVariable(): bool
+    {
+        $id = $this->ReadPropertyInteger('SwitchVariableID');
+        return $id > 0 && IPS_VariableExists($id);
+    }
+
+    // ------------------------------------------------------------------
+    // Statistik und Archiv
+    // ------------------------------------------------------------------
+
+    /** Monats-/Jahreswerte zurücksetzen, sobald ein neuer Monat bzw. ein neues Jahr beginnt. */
+    private function RollOverStatistics(): void
+    {
+        $period = date('Y-m', $this->Now());
+        $stored = $this->ReadAttributeString('StatPeriod');
+        if ($stored === $period) {
+            return;
+        }
+        if ($stored !== '') {
+            $this->SetValue('CyclesMonth', 0);
+            $this->SetValue('EnergyMonth', 0.0);
+            $this->SetValue('CostMonth', 0.0);
+            if (substr($stored, 0, 4) !== substr($period, 0, 4)) {
+                $this->SetValue('CyclesYear', 0);
+                $this->SetValue('EnergyYear', 0.0);
+                $this->SetValue('CostYear', 0.0);
+            }
+            $this->SendDebug('Statistik', 'Neuer Zeitraum ' . $period, 0);
+        }
+        $this->WriteAttributeString('StatPeriod', $period);
+    }
+
+    private function AddToStatistics(float $energy, float $cost): void
+    {
+        $this->RollOverStatistics();
+        foreach (['Month', 'Year'] as $suffix) {
+            $this->SetValue('Cycles' . $suffix, $this->GetValue('Cycles' . $suffix) + 1);
+            $this->SetValue('Energy' . $suffix, round($this->GetValue('Energy' . $suffix) + $energy, 3));
+            $this->SetValue('Cost' . $suffix, round($this->GetValue('Cost' . $suffix) + $cost, 2));
+        }
+    }
+
+    /** Archivierung der wichtigsten Variablen einschalten (wird nie automatisch ausgeschaltet). */
+    private function SetupArchive(): void
+    {
+        if (!$this->ReadPropertyBoolean('EnableArchive')) {
+            return;
+        }
+        $archives = IPS_GetInstanceListByModuleID(self::ARCHIVE_MODULE_ID);
+        if (count($archives) === 0 || !function_exists('AC_SetLoggingStatus')) {
+            return;
+        }
+        $archiveID = $archives[0];
+        $changed = false;
+        foreach (['Status', 'Runtime', 'Energy', 'Cost', 'Cycles', 'EnergyMonth', 'CostMonth', 'EnergyYear', 'CostYear'] as $ident) {
+            $vid = $this->GetIDForIdent($ident);
+            if (!AC_GetLoggingStatus($archiveID, $vid)) {
+                AC_SetLoggingStatus($archiveID, $vid, true);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            IPS_ApplyChanges($archiveID);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -690,7 +1076,7 @@ class Fertigmelder extends IPSModule
         }
         $context = $this->BuildContext($this->ReadAttributeInteger('FinishedAt'), $this->Now());
         $this->SendDebug('Erinnerung', sprintf('Erinnerung %d', $count), 0);
-        $this->SpeakIfEnabled($this->RenderText($this->ReadPropertyString('TextRepeat'), $context));
+        $this->Notify($this->RenderText($this->ReadPropertyString('TextRepeat'), $context), false);
     }
 
     private function OnQuietTimer(): void
@@ -706,7 +1092,9 @@ class Fertigmelder extends IPSModule
             $this->SendDebug('Ruhezeit', 'Nachholen entfällt (bereits quittiert)', 0);
             return;
         }
-        $this->SpeakIfEnabled($text);
+        if ($this->GetValue('AnnouncementsEnabled') && $this->AlexaAllowed()) {
+            $this->SpeakNow($text);
+        }
     }
 
     private function StopReminders(): void
@@ -719,7 +1107,7 @@ class Fertigmelder extends IPSModule
 
     private function StopAllTimers(): void
     {
-        foreach (['CheckTimer', 'RepeatTimer', 'RestoreTimer', 'QuietTimer', 'AutoResetTimer'] as $timer) {
+        foreach (['CheckTimer', 'RepeatTimer', 'RestoreTimer', 'QuietTimer', 'AutoResetTimer', 'SwitchOffTimer', 'StatTimer'] as $timer) {
             $this->SetTimerInterval($timer, 0);
         }
     }
@@ -758,35 +1146,100 @@ class Fertigmelder extends IPSModule
     }
 
     // ------------------------------------------------------------------
-    // Alexa-Ausgabe
+    // Ausgabe: Alexa und Push
     // ------------------------------------------------------------------
 
-    /** Ausgabe unter Beachtung von Ansagen-Schalter und Ruhezeit. */
-    private function Announce(string $text): void
+    /**
+     * Meldung ausgeben: Alexa (wenn jemand zu Hause ist oder auch bei Abwesenheit erlaubt)
+     * und/oder Push-Nachricht (je nach Einstellung). Die Ruhezeit gilt nur für Alexa.
+     *
+     * @param bool $deferInQuietTime true = in der Ruhezeit je nach Einstellung nachholen, false = in der Ruhezeit nicht ansagen
+     */
+    private function Notify(string $text, bool $deferInQuietTime): void
     {
+        $text = trim($text);
+        if ($text === '') {
+            return;
+        }
         if (!$this->GetValue('AnnouncementsEnabled')) {
-            $this->SendDebug('Ansage', 'Ansagen deaktiviert: ' . $text, 0);
+            $this->SendDebug('Meldung', 'Ansagen deaktiviert: ' . $text, 0);
+            return;
+        }
+
+        $present = $this->IsPresent();
+        $pushMode = $this->ReadPropertyInteger('PushMode');
+        if ($pushMode === 2 || ($pushMode === 1 && !$present)) {
+            $this->SendPush($text);
+        }
+
+        if (!$this->AlexaAllowed()) {
+            $this->SendDebug('Ansage', 'Niemand zu Hause, keine Alexa-Ansage: ' . $text, 0);
             return;
         }
         $now = $this->Now();
         if ($this->IsQuietTime($now)) {
-            if ($this->ReadPropertyInteger('QuietMode') === 1) {
+            if ($deferInQuietTime && $this->ReadPropertyInteger('QuietMode') === 1) {
                 $this->WriteAttributeString('PendingText', $text);
                 $this->SetTimerInterval('QuietTimer', $this->SecondsUntilQuietEnd($now) * 1000);
                 $this->SendDebug('Ansage', 'Ruhezeit, wird nachgeholt: ' . $text, 0);
             } else {
-                $this->SendDebug('Ansage', 'Ruhezeit, verworfen: ' . $text, 0);
+                $this->SendDebug('Ansage', 'Ruhezeit, keine Ansage: ' . $text, 0);
             }
             return;
         }
         $this->SpeakNow($text);
     }
 
-    private function SpeakIfEnabled(string $text): void
+    private function AlexaAllowed(): bool
     {
-        if ($this->GetValue('AnnouncementsEnabled')) {
-            $this->SpeakNow($text);
+        return $this->IsPresent() || $this->ReadPropertyBoolean('AlexaWhenAbsent');
+    }
+
+    /** Ohne Anwesenheitsvariable gilt immer: jemand ist zu Hause. */
+    private function IsPresent(): bool
+    {
+        $id = $this->ReadPropertyInteger('PresenceVariableID');
+        if ($id <= 0 || !IPS_VariableExists($id)) {
+            return true;
         }
+        return $this->IsTruthy(GetValue($id));
+    }
+
+    private function IsPaused(): bool
+    {
+        if ($this->GetValue('Paused')) {
+            return true;
+        }
+        $id = $this->ReadPropertyInteger('PauseVariableID');
+        if ($id <= 0 || !IPS_VariableExists($id)) {
+            return false;
+        }
+        return $this->IsTruthy(GetValue($id)) !== $this->ReadPropertyBoolean('PauseInvert');
+    }
+
+    /** Push-Nachricht an Kachel-Visualisierung (VISU_PostNotification) oder WebFront (WFC_PushNotification). */
+    private function SendPush(string $text): bool
+    {
+        $id = $this->ReadPropertyInteger('PushInstanceID');
+        if ($id <= 0 || !IPS_InstanceExists($id)) {
+            return false;
+        }
+        $title = mb_substr($this->ReadPropertyString('ApplianceName'), 0, 32);
+        $text = mb_substr($text, 0, 256);
+        $isWebFront = IPS_GetInstance($id)['ModuleInfo']['ModuleID'] === self::WEBFRONT_MODULE_ID;
+        $function = $isWebFront ? 'WFC_PushNotification' : 'VISU_PostNotification';
+        if (!function_exists($function)) {
+            $this->SendDebug('Push', $function . ' nicht verfügbar', 0);
+            return false;
+        }
+        try {
+            $result = $isWebFront ? WFC_PushNotification($id, $title, $text, '', 0) : VISU_PostNotification($id, $title, $text, 'Info', 0);
+        } catch (Throwable $e) {
+            $this->LogMessage('Push-Nachricht fehlgeschlagen: ' . $e->getMessage(), KL_WARNING);
+            return false;
+        }
+        $this->SendDebug('Push', ($result !== false ? 'OK: ' : 'FEHLER: ') . $text, 0);
+        return $result !== false;
     }
 
     private function SpeakNow(string $text): bool
@@ -1018,12 +1471,40 @@ class Fertigmelder extends IPSModule
             'FM_DURATION' => (string) $context['duration'],
             'FM_ENERGY'   => sprintf('%.3f', $context['energy']),
             'FM_COST'     => sprintf('%.2f', $context['cost']),
+            'FM_PRESENT'  => $this->IsPresent() ? '1' : '0',
         ]);
     }
 
     // ------------------------------------------------------------------
     // Hilfsfunktionen
     // ------------------------------------------------------------------
+
+    private function RefreshInstanceStatus(): void
+    {
+        if (!$this->ReadPropertyBoolean('Active')) {
+            return;
+        }
+        $unreachID = $this->ReadPropertyInteger('UnreachVariableID');
+        if ($unreachID > 0 && IPS_VariableExists($unreachID) && $this->IsTruthy(GetValue($unreachID))) {
+            $status = self::STATUS_UNREACHABLE;
+        } else {
+            $status = $this->SpeakersValid() ? IS_ACTIVE : self::STATUS_INVALID_SPEAKER;
+        }
+        if (IPS_GetInstance($this->InstanceID)['InstanceStatus'] !== $status) {
+            $this->SetStatus($status);
+        }
+    }
+
+    private function SpeakersValid(): bool
+    {
+        foreach ($this->GetSpeakers(false) as $speaker) {
+            $id = $speaker['InstanceID'];
+            if ($id <= 0 || !IPS_InstanceExists($id) || IPS_GetInstance($id)['ModuleInfo']['ModuleID'] !== self::ECHO_MODULE_ID) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     private function GetHMAddress(int $instanceID): string
     {
@@ -1079,6 +1560,18 @@ class Fertigmelder extends IPSModule
             IPS_CreateVariableProfile('FMELD.Minutes', VARIABLETYPE_INTEGER);
             IPS_SetVariableProfileIcon('FMELD.Minutes', 'Clock');
             IPS_SetVariableProfileText('FMELD.Minutes', '', ' min');
+        }
+        if (!IPS_VariableProfileExists('FMELD.Percent')) {
+            IPS_CreateVariableProfile('FMELD.Percent', VARIABLETYPE_INTEGER);
+            IPS_SetVariableProfileIcon('FMELD.Percent', 'Hourglass');
+            IPS_SetVariableProfileText('FMELD.Percent', '', ' %');
+            IPS_SetVariableProfileValues('FMELD.Percent', 0, 100, 1);
+        }
+        if (!IPS_VariableProfileExists('FMELD.SwitchOff')) {
+            IPS_CreateVariableProfile('FMELD.SwitchOff', VARIABLETYPE_BOOLEAN);
+            IPS_SetVariableProfileIcon('FMELD.SwitchOff', 'Plug');
+            IPS_SetVariableProfileAssociation('FMELD.SwitchOff', 0, 'Nein, nicht ausschalten', '', 0x808080);
+            IPS_SetVariableProfileAssociation('FMELD.SwitchOff', 1, 'Ja, ausschalten', '', 0x27AE60);
         }
         if (!IPS_VariableProfileExists('FMELD.Acknowledge')) {
             IPS_CreateVariableProfile('FMELD.Acknowledge', VARIABLETYPE_INTEGER);
