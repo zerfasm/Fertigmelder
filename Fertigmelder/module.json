@@ -1,0 +1,12 @@
+{
+    "id": "{653CA8A7-3FC4-4BA1-89EE-A64CF1E91482}",
+    "name": "Fertigmelder",
+    "type": 3,
+    "vendor": "",
+    "aliases": ["Fertigmelder Waschmaschine", "Fertigmelder Trockner", "Fertigmelder Spülmaschine", "Geräte-Fertigmelder"],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "FMELD",
+    "url": ""
+}

@@ -1,0 +1,261 @@
+{
+    "elements": [
+        {
+            "type": "CheckBox",
+            "name": "Active",
+            "caption": "Instanz aktiv"
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Gerät",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "Select",
+                    "name": "DeviceType",
+                    "caption": "Gerätetyp (Vorlage)",
+                    "onChange": "FMELD_LoadPreset($id, $DeviceType);",
+                    "options": [
+                        { "caption": "Benutzerdefiniert", "value": 0 },
+                        { "caption": "Waschmaschine", "value": 1 },
+                        { "caption": "Trockner (Abluft/Kondensation)", "value": 2 },
+                        { "caption": "Wärmepumpentrockner", "value": 3 },
+                        { "caption": "Spülmaschine", "value": 4 },
+                        { "caption": "Kaffeemaschine", "value": 5 }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Beim Wechsel des Gerätetyps werden passende Schwellwerte und Texte eingetragen. Danach \"Änderungen übernehmen\"."
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ApplianceName",
+                    "caption": "Gerätename (Platzhalter {name})"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Messung (HomeMatic / HomeMatic IP)",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "HM-ES-PMSw1-Pl: Kanal 2 (Messkanal) · HmIP-PSM / HmIP-PSM-2: Kanal 6 · andere Mess-Aktoren: einfach \"Variablen automatisch suchen\" verwenden"
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectInstance",
+                            "name": "HMInstanceID",
+                            "caption": "HomeMatic-Aktor (beliebiger Kanal)",
+                            "validModules": ["{EE4A81C6-5C90-4DB7-AD2F-F6BBD521412E}"],
+                            "width": "400px"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Variablen automatisch suchen",
+                            "onClick": "echo FMELD_FindDeviceVariables($id, $HMInstanceID);"
+                        }
+                    ]
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "PowerVariableID",
+                    "caption": "Leistung in W (POWER) *",
+                    "validVariableTypes": [1, 2],
+                    "width": "600px"
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectVariable",
+                            "name": "EnergyVariableID",
+                            "caption": "Energiezähler (ENERGY_COUNTER, optional)",
+                            "validVariableTypes": [1, 2],
+                            "width": "450px"
+                        },
+                        {
+                            "type": "Select",
+                            "name": "EnergyUnit",
+                            "caption": "Einheit",
+                            "options": [
+                                { "caption": "Wh (HomeMatic Standard)", "value": 0 },
+                                { "caption": "kWh", "value": 1 }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "SwitchVariableID",
+                    "caption": "Schaltzustand (STATE, optional: Ausschalten beendet den Durchgang)",
+                    "validVariableTypes": [0],
+                    "width": "600px"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Erkennung",
+            "items": [
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        { "type": "NumberSpinner", "name": "StartThreshold", "caption": "Start ab", "suffix": " W", "digits": 1, "minimum": 0 },
+                        { "type": "NumberSpinner", "name": "StartDelay", "caption": "für mindestens", "suffix": " s", "minimum": 0 }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        { "type": "NumberSpinner", "name": "StopThreshold", "caption": "Ende unter", "suffix": " W", "digits": 1, "minimum": 0 },
+                        { "type": "NumberSpinner", "name": "StopDelay", "caption": "für mindestens", "suffix": " s", "minimum": 0 }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        { "type": "NumberSpinner", "name": "MinRunTime", "caption": "Mindestlaufzeit", "suffix": " min", "minimum": 0 },
+                        { "type": "NumberSpinner", "name": "SpikeTolerance", "caption": "Kurze Spitzen ignorieren bis", "suffix": " s", "minimum": 0 },
+                        { "type": "NumberSpinner", "name": "OffThreshold", "caption": "Gerät aus unter", "suffix": " W", "digits": 1, "minimum": 0 }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Kürzere Läufe als die Mindestlaufzeit gelten als Fehlstart und werden nicht gemeldet. Spitzen (z. B. Knitterschutz beim Trockner) setzen die Ende-Erkennung nicht zurück."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Alexa-Ansage",
+            "items": [
+                {
+                    "type": "List",
+                    "name": "Speakers",
+                    "caption": "Echo-Geräte (Modul \"Echo Remote\")",
+                    "rowCount": 5,
+                    "add": true,
+                    "delete": true,
+                    "columns": [
+                        { "caption": "Aktiv", "name": "Active", "width": "80px", "add": true, "edit": { "type": "CheckBox" } },
+                        { "caption": "Echo-Gerät", "name": "InstanceID", "width": "auto", "add": 0, "edit": { "type": "SelectInstance", "validModules": ["{496AB8B5-396A-40E4-AF41-32F4C48AC90D}"] } },
+                        { "caption": "Lautstärke (0 = unverändert)", "name": "Volume", "width": "230px", "add": 40, "edit": { "type": "NumberSpinner", "minimum": 0, "maximum": 100, "suffix": " %" } }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Select",
+                            "name": "AnnouncementMode",
+                            "caption": "Art der Ausgabe",
+                            "options": [
+                                { "caption": "Sprachausgabe auf den gewählten Echos", "value": 0 },
+                                { "caption": "Ankündigung mit Gong (alle Echos im Haushalt)", "value": 1 }
+                            ]
+                        },
+                        { "type": "CheckBox", "name": "RestoreVolume", "caption": "Lautstärke danach wiederherstellen" }
+                    ]
+                },
+                { "type": "ValidationTextBox", "name": "TextFinished", "caption": "Text bei Fertig", "width": "700px" },
+                { "type": "ValidationTextBox", "name": "TextStart", "caption": "Text bei Start (leer = keine Ansage)", "width": "700px" },
+                {
+                    "type": "Label",
+                    "caption": "Platzhalter: {name} {dauer} {energie} (kWh) {kosten} {start} {uhrzeit} {ende} (voraussichtlich, beim Start) {seit} (nur Erinnerung)"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Erinnerung",
+            "items": [
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        { "type": "NumberSpinner", "name": "RepeatInterval", "caption": "Erinnern alle (0 = aus)", "suffix": " min", "minimum": 0 },
+                        { "type": "NumberSpinner", "name": "RepeatMax", "caption": "höchstens", "suffix": " mal", "minimum": 0 }
+                    ]
+                },
+                { "type": "ValidationTextBox", "name": "TextRepeat", "caption": "Text der Erinnerung", "width": "700px" },
+                { "type": "Label", "caption": "Erinnerungen enden mit Quittieren, Türöffnung, Neustart des Geräts oder automatischer Quittierung." }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Ruhezeit",
+            "items": [
+                { "type": "CheckBox", "name": "QuietEnabled", "caption": "Ruhezeit aktiv" },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        { "type": "SelectTime", "name": "QuietStart", "caption": "von" },
+                        { "type": "SelectTime", "name": "QuietEnd", "caption": "bis" },
+                        {
+                            "type": "Select",
+                            "name": "QuietMode",
+                            "caption": "Meldung in der Ruhezeit",
+                            "options": [
+                                { "caption": "verwerfen", "value": 0 },
+                                { "caption": "nach der Ruhezeit nachholen", "value": 1 }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Erweitert",
+            "items": [
+                {
+                    "type": "SelectVariable",
+                    "name": "DoorVariableID",
+                    "caption": "Türkontakt (optional, Öffnen quittiert die Meldung)",
+                    "width": "600px"
+                },
+                { "type": "CheckBox", "name": "ResetOnPowerOff", "caption": "Ausschalten des Geräts (unter \"Gerät aus\"-Schwelle) quittiert die Meldung" },
+                { "type": "NumberSpinner", "name": "AutoResetMinutes", "caption": "Automatisch quittieren nach (0 = nie)", "suffix": " min", "minimum": 0 },
+                { "type": "NumberSpinner", "name": "PricePerKWh", "caption": "Strompreis", "suffix": " €/kWh", "digits": 4, "minimum": 0 },
+                {
+                    "type": "SelectScript",
+                    "name": "ScriptID",
+                    "caption": "Zusätzliches Skript bei Start/Fertig (optional, z. B. Push/Telegram)",
+                    "width": "600px"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "RowLayout",
+            "items": [
+                { "type": "Button", "caption": "Fertigmeldung testen", "onClick": "FMELD_TestAnnouncement($id);" },
+                { "type": "Button", "caption": "Quittieren", "onClick": "FMELD_Acknowledge($id);" }
+            ]
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                { "type": "ValidationTextBox", "name": "FreeText", "caption": "Freier Text", "value": "Das ist eine Testansage.", "width": "400px" },
+                { "type": "Button", "caption": "Sprechen", "onClick": "FMELD_Speak($id, $FreeText);" }
+            ]
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                { "type": "NumberSpinner", "name": "SimPower", "caption": "Leistung simulieren", "suffix": " W", "digits": 1, "value": 0 },
+                { "type": "Button", "caption": "Wert einspeisen", "onClick": "FMELD_SimulatePower($id, $SimPower);" }
+            ]
+        }
+    ],
+    "status": [
+        { "code": 102, "icon": "active", "caption": "Fertigmelder aktiv" },
+        { "code": 104, "icon": "inactive", "caption": "Instanz ist inaktiv" },
+        { "code": 201, "icon": "error", "caption": "Bitte eine gültige Leistungsvariable (POWER) auswählen" },
+        { "code": 202, "icon": "error", "caption": "Mindestens ein ausgewähltes Echo-Gerät ist ungültig" }
+    ]
+}
