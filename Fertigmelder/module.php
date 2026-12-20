@@ -349,7 +349,7 @@ class Fertigmelder extends IPSModule
             return;
         }
         foreach (self::PRESETS[$DeviceType] as $field => $value) {
-            $this->UpdateFormField($field, 'value', is_string($value) ? $value : json_encode($value));
+            $this->UpdateFormField($field, 'value', $value);
         }
     }
 
@@ -390,15 +390,15 @@ class Fertigmelder extends IPSModule
                 '(HM-ES-PMSw1-Pl: Kanal 2, HmIP-PSM: Kanal 6) oder die Variable manuell eintragen.';
         }
 
-        $this->UpdateFormField('PowerVariableID', 'value', (string) $found['POWER']);
+        $this->UpdateFormField('PowerVariableID', 'value', $found['POWER']);
         $result = "Gefunden:\nLeistung: " . IPS_GetLocation($found['POWER']);
         if ($found['ENERGY_COUNTER'] > 0) {
-            $this->UpdateFormField('EnergyVariableID', 'value', (string) $found['ENERGY_COUNTER']);
-            $this->UpdateFormField('EnergyUnit', 'value', '0');
+            $this->UpdateFormField('EnergyVariableID', 'value', $found['ENERGY_COUNTER']);
+            $this->UpdateFormField('EnergyUnit', 'value', 0);
             $result .= "\nEnergiezähler: " . IPS_GetLocation($found['ENERGY_COUNTER']);
         }
         if ($found['STATE'] > 0) {
-            $this->UpdateFormField('SwitchVariableID', 'value', (string) $found['STATE']);
+            $this->UpdateFormField('SwitchVariableID', 'value', $found['STATE']);
             $result .= "\nSchaltzustand: " . IPS_GetLocation($found['STATE']);
         }
         return $result . "\n\nBitte Änderungen übernehmen.";
