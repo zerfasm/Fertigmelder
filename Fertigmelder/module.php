@@ -97,8 +97,10 @@ class Fertigmelder extends IPSModule
         // Steckdose nach Ende ausschalten
         $this->RegisterPropertyInteger('SwitchOffDelay', 5);
 
-        // Statistik
+        // Statistik und Anzeige
         $this->RegisterPropertyBoolean('EnableArchive', true);
+        $this->RegisterPropertyInteger('DisplayStyle', 0); // 0 = Tabelle, 1 = kompakt
+        $this->RegisterPropertyInteger('LogSize', 10); // protokollierte Durchgänge, 0 = aus
 
         // Erinnerung
         $this->RegisterPropertyInteger('RepeatInterval', 0);
@@ -135,6 +137,7 @@ class Fertigmelder extends IPSModule
         $this->RegisterAttributeBoolean('LongRunWarned', false);
         $this->RegisterAttributeBoolean('SwitchedOffByModule', false);
         $this->RegisterAttributeString('StatPeriod', '');
+        $this->RegisterAttributeString('RunLog', '[]');
 
         // Timer
         $this->RegisterTimer('CheckTimer', 0, 'IPS_RequestAction($_IPS["TARGET"], "TimerCheck", "");');
@@ -769,6 +772,7 @@ class Fertigmelder extends IPSModule
         $this->SetValue('ExpectedEnd', 0);
         $this->SetValue('Cycles', $this->GetValue('Cycles') + 1);
         $this->AddHistory($context['duration']);
+        $this->AddRunLog($context);
         $this->AddToStatistics($context['energy'], $context['cost']);
 
         $this->WriteAttributeInteger('FinishedAt', $end);
@@ -875,6 +879,116 @@ class Fertigmelder extends IPSModule
     }
 
     private function BuildDisplayHtml(int $state, int $progress, int $remaining): string
+    {
+        if ($this->ReadPropertyInteger('DisplayStyle') === 1) {
+            return $this->BuildCompactHtml($state, $progress, $remaining);
+        }
+
+        $labels = [self::STATE_OFF => 'Aus', self::STATE_READY => 'Bereit', self::STATE_RUNNING => 'Läuft', self::STATE_FINISHED => 'Fertig'];
+        $colors = [self::STATE_OFF => '#808080', self::STATE_READY => '#2E86DE', self::STATE_RUNNING => '#F39C12', self::STATE_FINISHED => '#27AE60'];
+        $color = $colors[$state] ?? '#808080';
+        $label = ($labels[$state] ?? '') . ($this->GetValue('Paused') ? ' (pausiert)' : '');
+        $kwh = function ($value): string {
+            return number_format((float) $value, 2, ',', '.') . ' kWh';
+        };
+        $euro = function ($value): string {
+            return number_format((float) $value, 2, ',', '.') . ' €';
+        };
+        $time = function (int $ts, bool $withDate = false): string {
+            if ($ts <= 0) {
+                return '–';
+            }
+            $sameDay = date('Y-m-d', $ts) === date('Y-m-d', $this->Now());
+            return date(($withDate || !$sameDay) ? 'd.m. H:i' : 'H:i', $ts) . ' Uhr';
+        };
+
+        $rows = [];
+        $rows[] = ['Status', '<span style="color:' . $color . ';font-weight:600">' . htmlspecialchars($label) . '</span>'];
+        if ($state === self::STATE_RUNNING) {
+            $rows[] = ['Gestartet', $time((int) $this->GetValue('StartTime'))];
+            $rows[] = ['Laufzeit', (int) $this->GetValue('Runtime') . ' min'];
+            if ((int) $this->GetValue('ExpectedEnd') > 0) {
+                $bar = sprintf(
+                    '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;border-radius:4px;background:rgba(128,128,128,0.25);overflow:hidden">' .
+                    '<div style="height:100%%;width:%d%%;background:%s"></div></div><span>%d %%</span></div>',
+                    $progress,
+                    $color,
+                    $progress
+                );
+                $rows[] = ['Fortschritt', $bar];
+                $rows[] = ['Restzeit', 'ca. ' . $remaining . ' min'];
+                $rows[] = ['Voraussichtliches Ende', $time((int) $this->GetValue('ExpectedEnd'))];
+            }
+            $rows[] = ['Energie bisher', $kwh($this->GetValue('Energy'))];
+            $rows[] = ['Kosten bisher', $euro($this->GetValue('Cost'))];
+        } elseif ((int) $this->GetValue('EndTime') > 0) {
+            $rows[] = [$state === self::STATE_FINISHED ? 'Fertig seit' : 'Zuletzt fertig', $time((int) $this->GetValue('EndTime'))];
+            $rows[] = ['Laufzeit', (int) $this->GetValue('Runtime') . ' min'];
+            $rows[] = ['Energie', $kwh($this->GetValue('Energy'))];
+            $rows[] = ['Kosten', $euro($this->GetValue('Cost'))];
+        }
+
+        $cell = 'padding:4px 8px;border-bottom:1px solid rgba(128,128,128,0.2)';
+        $html = '<div style="font-family:inherit">';
+        $html .= '<div style="font-size:1.1em;font-weight:600;margin:0 0 4px 8px">' . htmlspecialchars($this->ReadPropertyString('ApplianceName')) . '</div>';
+        $html .= '<table style="width:100%;border-collapse:collapse">';
+        foreach ($rows as [$name, $value]) {
+            $html .= '<tr><td style="' . $cell . ';opacity:0.75;white-space:nowrap">' . htmlspecialchars($name) . '</td>' .
+                '<td style="' . $cell . ';text-align:right">' . $value . '</td></tr>';
+        }
+        $html .= '</table>';
+
+        // Statistik
+        $head = 'padding:4px 8px;text-align:right;opacity:0.75;font-weight:normal;border-bottom:1px solid rgba(128,128,128,0.4)';
+        $html .= '<table style="width:100%;border-collapse:collapse;margin-top:10px">';
+        $html .= '<tr><th style="' . $head . ';text-align:left">Statistik</th><th style="' . $head . '">Monat</th><th style="' . $head . '">Jahr</th><th style="' . $head . '">Gesamt</th></tr>';
+        $stats = [
+            ['Durchgänge', (string) $this->GetValue('CyclesMonth'), (string) $this->GetValue('CyclesYear'), (string) $this->GetValue('Cycles')],
+            ['Energie', $kwh($this->GetValue('EnergyMonth')), $kwh($this->GetValue('EnergyYear')), ''],
+            ['Kosten', $euro($this->GetValue('CostMonth')), $euro($this->GetValue('CostYear')), ''],
+        ];
+        $average = $this->GetAverageDuration();
+        if ($average > 0) {
+            $stats[] = ['Ø Laufzeit (letzte 5)', '', '', (int) round($average / 60) . ' min'];
+        }
+        foreach ($stats as $row) {
+            $html .= '<tr><td style="' . $cell . ';opacity:0.75;white-space:nowrap">' . htmlspecialchars($row[0]) . '</td>';
+            for ($i = 1; $i <= 3; $i++) {
+                $html .= '<td style="' . $cell . ';text-align:right">' . htmlspecialchars($row[$i]) . '</td>';
+            }
+            $html .= '</tr>';
+        }
+        $html .= '</table>';
+
+        // Protokoll der Durchgänge
+        $log = $this->GetRunLog();
+        if (count($log) > 0) {
+            $html .= '<table style="width:100%;border-collapse:collapse;margin-top:10px">';
+            $html .= '<tr><th style="' . $head . ';text-align:left">Datum</th><th style="' . $head . '">Start</th><th style="' . $head . '">Ende</th>' .
+                '<th style="' . $head . '">Laufzeit</th><th style="' . $head . '">Energie</th><th style="' . $head . '">Kosten</th></tr>';
+            foreach ($log as $entry) {
+                $start = (int) ($entry['s'] ?? 0);
+                $end = (int) ($entry['e'] ?? 0);
+                $values = [
+                    date('H:i', $start),
+                    date('H:i', $end),
+                    (int) round(max(0, $end - $start) / 60) . ' min',
+                    $kwh($entry['k'] ?? 0),
+                    $euro($entry['c'] ?? 0),
+                ];
+                $html .= '<tr><td style="' . $cell . ';opacity:0.75;white-space:nowrap">' . date('d.m.Y', $start) . '</td>';
+                foreach ($values as $value) {
+                    $html .= '<td style="' . $cell . ';text-align:right;white-space:nowrap">' . htmlspecialchars($value) . '</td>';
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</table>';
+        }
+        return $html . '</div>';
+    }
+
+    private function BuildCompactHtml(int $state, int $progress, int $remaining): string
+
     {
         $labels = [self::STATE_OFF => 'Aus', self::STATE_READY => 'Bereit', self::STATE_RUNNING => 'Läuft', self::STATE_FINISHED => 'Fertig'];
         $colors = [self::STATE_OFF => '#808080', self::STATE_READY => '#2E86DE', self::STATE_RUNNING => '#F39C12', self::STATE_FINISHED => '#27AE60'];
@@ -1449,6 +1563,40 @@ class Fertigmelder extends IPSModule
         $history = json_decode($this->ReadAttributeString('History'), true) ?: [];
         $history[] = $duration;
         $this->WriteAttributeString('History', json_encode(array_slice($history, -self::HISTORY_SIZE)));
+    }
+
+    /** Protokoll der Durchgänge (neueste zuerst), Länge über "LogSize" einstellbar. */
+    private function AddRunLog(array $context): void
+    {
+        $size = $this->ReadPropertyInteger('LogSize');
+        if ($size <= 0) {
+            return;
+        }
+        $log = json_decode($this->ReadAttributeString('RunLog'), true) ?: [];
+        array_unshift($log, [
+            's' => $context['start'],
+            'e' => $context['end'],
+            'k' => round($context['energy'], 3),
+            'c' => round($context['cost'], 2),
+        ]);
+        $this->WriteAttributeString('RunLog', json_encode(array_slice($log, 0, $size)));
+    }
+
+    private function GetRunLog(): array
+    {
+        $size = $this->ReadPropertyInteger('LogSize');
+        if ($size <= 0) {
+            return [];
+        }
+        $log = json_decode($this->ReadAttributeString('RunLog'), true) ?: [];
+        return array_slice($log, 0, $size);
+    }
+
+    /** Protokoll löschen. */
+    public function ClearLog(): void
+    {
+        $this->WriteAttributeString('RunLog', '[]');
+        $this->UpdateDisplay();
     }
 
     private function GetAverageDuration(): int

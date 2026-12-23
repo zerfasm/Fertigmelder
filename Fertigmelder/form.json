@@ -582,6 +582,39 @@
                     "type": "CheckBox",
                     "name": "EnableArchive",
                     "caption": "Archivierung für Status, Laufzeit, Energie, Kosten und Statistik einschalten"
+                },
+                {
+                    "type": "Select",
+                    "name": "DisplayStyle",
+                    "caption": "Darstellung der Kachel \"Anzeige\"",
+                    "options": [
+                        {
+                            "caption": "Tabelle mit Statistik",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Kompakt (Balken und Textzeile)",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "LogSize",
+                            "caption": "Protokollierte Durchgänge in der Anzeige (0 = aus)",
+                            "minimum": 0,
+                            "maximum": 500
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Protokoll löschen",
+                            "onClick": "FMELD_ClearLog($id);",
+                            "confirm": "Protokoll wirklich löschen?"
+                        }
+                    ]
                 }
             ]
         }

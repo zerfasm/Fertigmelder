@@ -99,6 +99,17 @@ ob die Steckdose nach „Fertig“ abgeschaltet wird. Die Wartezeit stellst du i
 - Beim Quittieren (Visualisierung, Tür öffnen, automatisch) wird die Steckdose wieder eingeschaltet,
   damit die Maschine für den nächsten Durchgang Strom hat.
 
+## Anzeige-Kachel
+
+Die Variable **Anzeige** (~HTMLBox) zeigt standardmäßig eine Tabelle:
+
+- aktueller Durchgang: Status, Start, Laufzeit, Fortschritt, Restzeit, voraussichtliches Ende, Energie, Kosten
+- Statistik: Durchgänge, Energie und Kosten für Monat, Jahr und gesamt, dazu die Ø-Laufzeit
+- Protokoll der letzten Durchgänge (Datum, Start, Ende, Laufzeit, Energie, Kosten); wie viele, stellst du
+  unter „Erweitert“ → „Protokollierte Durchgänge“ ein (0 = aus, max. 500). „Protokoll löschen“ leert die Liste.
+
+Unter „Erweitert“ lässt sich auch die kompakte Darstellung (Balken mit Textzeile) wählen.
+
 ## Anwesenheit und Push
 
 Wähle eine Bool-Variable (true = jemand zu Hause). Ist niemand zu Hause, gibt es keine Alexa-Ansage
@@ -151,6 +162,7 @@ FMELD_Speak(int $InstanceID, string $Text): bool // Text sofort auf den Echos au
 FMELD_TestAnnouncement(int $InstanceID): bool   // Fertigmeldung mit Beispielwerten
 FMELD_GetState(int $InstanceID): int            // 0 Aus, 1 Bereit, 2 Läuft, 3 Fertig
 FMELD_SimulatePower(int $InstanceID, float $Watt) // Messwert simulieren (Test)
+FMELD_ClearLog(int $InstanceID)                 // Protokoll der Durchgänge löschen
 ```
 
 ## Eigenes Skript
